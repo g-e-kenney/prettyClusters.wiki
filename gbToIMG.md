@@ -1,0 +1,20 @@
+### `gbToIMG`
+This accessory function takes a directory of GenBank files and makes fake IMG-formatted metadata files for them, with the goal of making non-IMG files more compatible with the rest of this toolset.  This includes faux IMG-style gene_oids.  Files from the ENA (note: must be converted from EMBL to GenBank) or the NCBI databases often contain less information on the annotation sources used to assign genes, so expectations should be tempered accordingly, and the same goes for some common annotation tools such as RAST.  Supplementing the annotation with the `incorpIprScan` accessory tool is recommended if you have access to a local or cluster-based InterProScan install.  Note that antiSmash-annotated .gb files contain a great deal more information than standard GenBank files, but they differ too much from standard .gb files to be parsed by this tool.  Relies on the [genbankr](https://bioconductor.org/packages/release/bioc/html/genbankr.html) and [GenomicRanges](https://bioconductor.org/packages/release/bioc/html/GenomicRanges.html) packages heavily.  
+#### Use of `gbToIMG`
+```
+gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "goiList.txt", neighborNum=5, geneName="genE", removeDupes=TRUE)
+```
+#### Options
+- `dataFolder` Folder path. For folder containing all .gb/.gbk files to be analyzed. Required.
+- `goiListInput` Filename. For a text file containing a list of genes of interest by the names they are likely to be identified by in their GenBank files (probably locus_tag). Names are provided on single lines, with a header.  Required. 
+- `neighborNum` Integer. Number of neighbors to be provided for each gene of interest. Required. 
+- `geneName` Character string. Name of gene family of interest (purely for file naming). Required. 
+- `removeDupes` Boolean.  Removes duplicated entries (probably an OK default, unless you have copies of genomes with different annotations that you want evaluated independently.  Required.
+- `scaffoldGenBase` Integer. Initial value for generating IMG-style faux scaffold IDs (new IDs are generated for each run currently). Defaults to 30000000000.   - `genomeGenBase` Integer. Initial value for generating IMG-style faux genome IDs (new IDs are generated for each run currently). Defaults to 40000000000.    
+#### Output
+- `20210101_gb2img_genE_geneSeqs.fa` File. Fasta-formatted file for the protein sequences of genes of interest with simplified headers containing only the IMG-style gene_oids.
+- `20210101_gb2img_genE_neighborSeqs.fa` File. Fasta-formatted file for the protein sequences of neighbors of genes of interest with simplified headers containing only the IMG-style gene_oids.
+- `20210101_gb2img_genE_neighborcontext.txt` File. Tab-delimited table with three columns: gene_oid (the neighbor gene_oid), source_gene_oid (the gene_oid for which the neighbor was generated) and scaffold_id (the scaffold on which the original gene_oid was found.)
+- `20210101_gb2img_genE_geneData.txt` File. Tab-delimited metadata table, IMG-styled, for genes of interest.
+- `20210101_gb2img_genE_neighborData.txt` File. Tab-delimited metadata table, IMG-styled, for neighbors of genes of interest.
+- `gbToIMGOutput` List. Contains `gbToIMGOutput$geneData` (a data frame of IMG-styled metadata for genes of interest), `gbToIMGOutput$neighborData` (a data frame of IMG-styled metadata for neighbors of genes of interest), and `gbToIMGOutput$neighborsContext` (a data frame connecting neighbors to the genes of interest they are associated with, along with their scaffolds).
