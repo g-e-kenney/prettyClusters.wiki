@@ -21,6 +21,8 @@ The wiki entries contain a more detailed description of the use of specific func
 - [`repnodeTrim`](https://github.com/g-e-kenney/prettyClusters/wiki/repnodeTrim)
 
 ## Workflows for `prettyClusters`
+### Preparing for use of `prettyClusters`
+- (coming)
 ### Basic workflow
 - (coming)
 ### Incorporation of EMBL and GenBank data
