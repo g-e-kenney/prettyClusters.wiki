@@ -6,7 +6,7 @@ This is separate from `prepNeighbors` because most of the analyses make sense to
 - `neighborCluster` Clusters genomic neighborhoods on the basis of their similarity, using that data.  Automatic assignment to clusters is an option, using [tidygraph](https://github.com/thomasp85/tidygraph) (currently recommended) or [pvclust](https://github.com/shimo-lab/pvclust).  The exported metadata can - among other things - be re-imported to Cytoscape while viewing the EFI-derived SSN, and the cluster info can also be used in `prettyClusterDiagrams`.
 #### Use of `analyzeNeighbors`
 ```
-analyzeNeighborsOut <- analyzeNeighbors(imgGenes =  "repnodeGeneMetadata.txt", imgNeighbors = "repnodeNeighborMetadata.txt", efiRepnodes = TRUE, neighborThreshold = 0.025, geneName = geneName, autoClust = TRUE, clustMethod = "tidygraph", alphaVal = 0.95, bootStrap= 10)	
+analyzeNeighborsOut <- analyzeNeighbors(imgGenes =  "repnodeGeneMetadata.txt", imgNeighbors = "repnodeNeighborMetadata.txt", efiRepnodes = TRUE, neighborThreshold = 0.025, geneName = "genE", useInterPro = FALSE, useHypo = TRUE, autoClust = TRUE, clustMethod = "tidygraph", alphaVal = 0.95, bootStrap= 10)	
 ```
 #### Options
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Can also be the name of the equivalent object from the previous suite member (i.e. neighborPrep, if no EFI repnodes are used). Required.
@@ -14,6 +14,8 @@ analyzeNeighborsOut <- analyzeNeighbors(imgGenes =  "repnodeGeneMetadata.txt", i
 - `efiRepnodes` Boolean. Just for labeling filenames (will add "repnodes" to distinguish files from full-network analyses). Defaults to FALSE.
 - `neighborThreshold` Number. (0.0-1.0) The fraction of genomic neighborhoods that a protein family needs to show up in to be highlighted in further analyses. Required.
 - `geneName` Text. The name of your gene family of interest - used for filenames and figure labels. Required.
+- `useInterPro` Boolean. Determines whether InterPro families should be included in analysis. Defaults to FALSE. Required.
+- `useHypo` Boolean. Determines whether hypothetical protein families from `prepNeighbors` should be included in analysis. Defaults to TRUE.  Required.
 - `autoClust` Boolean. Signals whether or not to automatically assign cluster numbers for subsets of gene clusters, based on their similarity.  If used, requires a choice between tidygraph (currently recommended) and pvclust.  If not chosen, sets of genome neighborhoods will still be clustered according to their similarity via hierarchical clustering, as will sets of protein families that co-occur in similar sets of genomic neighborhoods. However, cutoffs for cluster identity will need to be drawn by the user, on their own, and added manually to the metadata file for use with `prettyClusterDiagrams`. Defaults to TRUE.
 - `clustMethod` Text. Required if autoClust is TRUE.  "pvclust" or "tidygraph" are the two options I currently have working.  I'd suggest [tidygraph](https://github.com/thomasp85/tidygraph) (paired with [ggraph](https://github.com/thomasp85/ggraph)) based on the datasets I've looked at so far, but [pvclust](https://github.com/shimo-lab/pvclust)  is still an option. Defaults to "tidygraph".
 - `alphaVal` Number. (0.0-1.0). Alpha value cutoff for use with [pvclust](https://github.com/shimo-lab/pvclust).  Defaults to 0.95.
