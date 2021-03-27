@@ -10,19 +10,19 @@ Because there weren't any tools that did quite what I needed them to do:
 ## The `prettyClusters` toolset
 The wiki entries contain a more detailed description of the use of specific functions.
 ### The core toolset
-- [`generateNeighbors`](https://github.com/g-e-kenney/prettyClusters/wiki/generateNeighbors)
-- [`prepNeighbors`](https://github.com/g-e-kenney/prettyClusters/wiki/prepNeighbors)
-- [`analyzeNeighbors`](https://github.com/g-e-kenney/prettyClusters/wiki/analyzeNeighbors)
-- [`prettyClusterDiagrams`](https://github.com/g-e-kenney/prettyClusters/wiki/prettyClusterDiagrams)
+- [`generateNeighbors`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-generateNeighbors)
+- [`prepNeighbors`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-prepNeighbors)
+- [`analyzeNeighbors`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-analyzeNeighbors)
+- [`prettyClusterDiagrams`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-prettyClusterDiagrams)
 
 ### Accessory components
-- [`gbToIMG`](https://github.com/g-e-kenney/prettyClusters/wiki/gbToIMG)
-- [`incorpIprScan`](https://github.com/g-e-kenney/prettyClusters/wiki/incorpIprScan)
-- [`repnodeTrim`](https://github.com/g-e-kenney/prettyClusters/wiki/repnodeTrim)
+- [`gbToIMG`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-gbToIMG)
+- [`incorpIprScan`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-incorpIprScan)
+- [`repnodeTrim`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-repnodeTrim)
 
 ## Workflows for `prettyClusters`
 ### Preparing for use of `prettyClusters`
-- Some [basic instructions](https://github.com/g-e-kenney/prettyClusters/wiki/preparing-to-use-prettyClusters) are available.
+- A [basic installation guide](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide) is available.
 ### Basic workflow
 - A [standard run](https://github.com/g-e-kenney/prettyClusters/wiki/a-standard-prettyClusters-run) for the `prettyClusters` toolset
 ### Incorporation of EMBL and GenBank data
