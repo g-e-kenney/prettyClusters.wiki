@@ -24,6 +24,6 @@ The wiki entries contain a more detailed description of the use of specific func
 ### Preparing for use of `prettyClusters`
 - Some [basic instructions](https://github.com/g-e-kenney/prettyClusters/wiki/preparing-to-use-prettyClusters) are available.
 ### Basic workflow
-- (coming)
+- A [standard run](https://github.com/g-e-kenney/prettyClusters/wiki/a-standard-prettyClusters-run) for the `prettyClusters` toolset
 ### Incorporation of EMBL and GenBank data
 - (coming)
