@@ -6,7 +6,7 @@ This is separate from `prepNeighbors` because most of the analyses make sense to
 - `neighborCluster` Clusters genomic neighborhoods on the basis of their similarity, using that data.  Automatic assignment to clusters is an option, using [tidygraph](https://github.com/thomasp85/tidygraph) (currently recommended) or [pvclust](https://github.com/shimo-lab/pvclust).  The exported metadata can - among other things - be re-imported to Cytoscape while viewing the EFI-derived SSN, and the cluster info can also be used in `prettyClusterDiagrams`.
 #### Use of `analyzeNeighbors`
 ```
-analyzeNeighborsOut <- analyzeNeighbors(imgGenes =  "repnodeGeneMetadata.txt", imgNeighbors = "repnodeNeighborMetadata.txt", efiRepnodes = TRUE, neighborThreshold = 0.025, geneName = "genE", useInterPro = FALSE, useHypo = TRUE, autoClust = TRUE, clustMethod = "tidygraph", alphaVal = 0.95, bootStrap= 10)	
+analyzeNeighborsOut <- analyzeNeighbors(imgGenes =  "repnodeGeneMetadata.txt", imgNeighbors = "repnodeNeighborMetadata.txt", efiRepnodes = TRUE, neighborThreshold = 0.025, geneName = "genE", useInterPro = FALSE, useHypo = TRUE, autoClust = TRUE, clustMethod = "tidygraph", tgCutoff = 0.6, alphaVal = 0.95, bootStrap= 10)	
 ```
 #### Options
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Can also be the name of the equivalent object from the previous suite member (i.e. neighborPrep, if no EFI repnodes are used). Required.
