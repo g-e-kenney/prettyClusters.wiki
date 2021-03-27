@@ -1,0 +1,39 @@
+## Are GenBank files compatible with `prettyclusters`?
+...sorta?  Getting relatively standard GenBank files that have halfway-functional annotations can be challenging.  I've got a [rough guide](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters) on some of the steps that might be necessary, depending on the source.  Once you're armed with some relatively well-formed GenBank files, though, `gbToIMG` and `incorpIprSca` are functions that can replace `generateNeighbors` as the entry point into the `prettyClusters` tool set.
+
+### Generating gene and neighbor sequences and metadata with `gbToIMG`
+This function takes a folder full of GenBank files, a list of locus tags for your genes of interest, and uses that to construct faux-IMG-formatted metadata that can be used with the rest of the `prettyClusters` toolset.  Note that this function thus effectively replaces `generateNeighbors`.  GenBank files with no annotations will be skipped, as will GenBank files that do not have any locus tags matching entries on your list of genes of interest.  
+```
+gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "goiList.txt", neighborNum=10, geneName="genE", removeDupes=TRUE)
+```
+#### Output for `gbToIMG`
+If everything's gone well, you should have the same output you would for `generateNeighbors` (followed by IMG-mediated download of neighbor metadata):  amino acid .faa files for protein sequences for genes of interest and their neighbors, and IMG-formatted metadata for genes and their neighbors, with an additional file contextualizing relationships between neighbors and genes of interest.  Note that gene, genome, and scaffold numbering are obviously faux-IMG only (the numbers are outside the ranges used there currently, and are generated fresh with every `gbToIMG` run), and the annotations will only be as good as the input GenBank files.  Some categories of annotations are not carried over in the default configuration of this function because they tend to be too heterogeneous; others may be a little ad hoc (e.g. genome accessions in Genome Name).
+
+```
+head(gbToIMG$fauxIMGgenes[,1:5])
+        Locus.Tag    gene_oid          Gene.Product.Name  Genome.ID    Genome.Name	
+1 HMPREF0776_0501  3001600011             beta-lactamase 4001600000 AASB02000016.1	
+2 BCAH1134_1083    3025700011             beta-lactamase 4025700000 ABDA02000001.1	
+3 BCAH1134_C0231   3029100011 cyclic peptide transporter 4029100000 ABDA02000035.1	
+4 HMPREF0769_10704 3029400011             beta-lactamase 4029400000 ACJA02000001.1	
+5 HMPREF0793_0533  3031900011             beta-lactamase 4031900000 ACJB01000021.1				
+```
+
+### Improving metadata quality with `incorpIprScan`
+Note that actually running InterProScan is outside the purview of this guide, since it's generally linux/cluster only and thus less widely available than this toolset.  More detail on this function on the [wiki page](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-incorpIprScan), but basic usage:
+```
+incorpIprScanOutput <- incorpIprScan(iprScanSource = "genE_iprScan.txt", imgNeighborsSource = "gbToIMG_genE_neighbors.txt", geneName = "genE", addPfam = TRUE, addTigrfam = TRUE, addIPRfam = TRUE)
+```
+
+#### Output for `incorpIprScan`
+The only output for this function is the neighbors metadata file - hopefully now with more entries in the Pfam, TIGRfam, and InterPro columns. Note that the sheer number of InterPro entries some proteins have points towards why you may not want to use them for neighborhood clustering - overweighting specific types of neighboring genes.
+```
+head(incorpIPRscan$fauxIMGneighbors[,21:29]
+       Pfam   Tigrfam SMART.ID SUPERFam.ID CATH.FunFam.ID Enzyme KO IMG.Term                                                    InterPro
+1 pfam02595 TIGR00045                                                        IPR004381 IPR018197 IPR018197 IPR018193 IPR004381 IPR004381
+2 
+3 pfam07690 TIGR00710                                                                  IPR011701 IPR020846 IPR036259 IPR004812 IPR020846
+4 pfam06445                                                                                      IPR011256 IPR029442 IPR010499 IPR011256
+5 pfam13529                                                                                                                    IPR016997
+6 pfam00149 TIGR03729                                                                                      IPR022302 IPR004843 IPR029052
+```
