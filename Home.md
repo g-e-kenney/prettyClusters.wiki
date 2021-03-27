@@ -22,8 +22,8 @@ The wiki entries contain a more detailed description of the use of specific func
 
 ## Workflows for `prettyClusters`
 ### Preparing for use of `prettyClusters`
-- A [basic installation guide](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide) is available.
+- A [basic installation guide](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide) is the best starting point.
 ### Basic workflow
 - A [standard run](https://github.com/g-e-kenney/prettyClusters/wiki/a-standard-prettyClusters-run) for the `prettyClusters` toolset
 ### Incorporation of EMBL and GenBank data
-- (coming)
+- This is very much a work in progress, but I've got a [rough workflow](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files) for this as well.
