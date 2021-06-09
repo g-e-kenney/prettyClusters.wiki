@@ -8,12 +8,12 @@ This tool is designed to supplement `gbToIMG`, though it can also be used to add
 incorpIprScanOutput <- incorpIprScan(iprScanSource = "iprScanfile.txt", imgNeighborsSource = "imgNeighborsData.txt", geneName = "genE", addPfam = TRUE, addTigrfam = TRUE, addIPRfam = TRUE)
 ```
 #### Options
-- `iprScanSource` Folder path. For folder containing all .gb/.gbk files to be analyzed. Required.
+- `iprScanSource` Filename. For text file containing InterProScan output. Required.
 - `imgNeighborsSource` Filename. For a text file IMG-formatted metadata for neighbors of genes of interest.  Required. 
 - `geneName` Character string. Name of gene family of interest (purely for file naming). Required. 
 - `addPfam` Boolean.  Specifies whether or not Pfam annotations should be added to the metadata sheet. 
 - `addTigrfam` Boolean.  Specifies whether or not Pfam annotations should be added to the metadata sheet. 
 - `addIprfam` Boolean.  Specifies whether or not Pfam annotations should be added to the metadata sheet. 
 #### Output
-- `20210101_incorpIprScan_genE_neighborData.txt` File. Fasta-formatted file for the protein sequences of genes of interest with simplified headers containing only the IMG-style gene_oids.
+- `20210101_incorpIprScan_genE_neighborData.txt` File. Text file containing updated gene metadata.
 - `incorpIprScanOutput` List. Contains `imgNeighborsData` (a data frame of IMG-styled metadata for neighbors of genes of interest, now with more annotation info.)
