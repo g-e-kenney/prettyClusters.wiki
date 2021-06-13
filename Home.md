@@ -20,6 +20,7 @@ The wiki entries contain a more detailed description of the use of specific func
 - [`identifySubgroups`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-identifySubgroups)
 - [`incorpIprScan`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-incorpIprScan)
 - [`repnodeTrim`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-repnodeTrim)
+- [`trimFasta`](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-trimFasta)
 
 ## Workflows for `prettyClusters`
 ### Preparing for use of `prettyClusters`
