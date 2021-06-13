@@ -1,0 +1,13 @@
+### `trimFasta`
+This is a quick-and-dumb accessory function to take an input list of gene_oids and a big multifasta file, and return a smaller fasta file with only the subset of genes of interest.  There are many functions that do this; this one is mine.  "Mostly to just to make it work in a standardized way with the rest of this toolset." 
+#### Use of `trimFasta`
+```
+trimFastaOut <- trimFasta(seqInput = "seqInput.fa", trimInput="trimInput.txt", seqName = "genE")
+```
+#### Options
+- `seqInput` Filename. For the multifasta file containing your desired sequences. Required.
+- `trimInput` Filename. For a text file containing a list of genes whose sequences you want. Names are provided on single lines, with a header.  Required. 
+- `seqName` Character string. Generally the name of gene family of interest (purely for file naming). Required.   
+#### Output
+- `20210101_trimFasta_genE.fa` File. Fasta-formatted file for the desired protein sequences with simplified headers containing only the IMG-style gene_oids.
+- `trimFastaOut` List. Contains the protein sequences of interest.
