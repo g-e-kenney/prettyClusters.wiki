@@ -191,7 +191,7 @@ _Insert network and heatmap figures here._
 ### Viewing genomic neighborhoods with `prettyClusterDiagrams`
 This function takes the IMG metadata for your genes of interest and outputs diagrams of their genomic neighborhoods.  Depending on the options, you can add annotation-specific coloring (with semi-automatic annotation based on the presence or absence of protein families), colors/labels/orders that are affected by the neighborhood clustering from `analyzeNeighbors`, and more. See the `prettyClusterDiagrams` [wiki page](https://github.com/g-e-kenney/prettyClusters/wiki/prettyClusterDiagrams) for a detailed function description, but basic usage is as follows:
 ```
-prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenes = "neighborClusters_genE_genes.txt", imgNeighbors = "neighborClusters_genE_neighbors.txt", geneFormat = "genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, annotateGenes = TRUE, standAlone = FALSE, markClusters = TRUE, autoColor = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", showScaffold = FALSE, alignToCore=TRUE, labelGenes = FALSE)
+prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "neighborClusters_genE_genes.txt", imgNeighborsFile = "neighborClusters_genE_neighbors.txt", annotationGuideFile = "genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, annotateGenes = TRUE, standAlone = FALSE, markClusters = TRUE, autoColor = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", showScaffold = FALSE, alignToCore=TRUE, labelGenes = FALSE)
 
 [1] "Opening data files."
 [1] "Genes automatically annotated based on the geneFormat file."
