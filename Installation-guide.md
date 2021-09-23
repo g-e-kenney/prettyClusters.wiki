@@ -2,7 +2,36 @@
 `prettyClusters` is primarily R-based, but it draws on some outside tools.  Getting everything installed before you start is probably a good idea.
 
 ### R 
-If you haven't already, install [R](https://www.r-project.org/) and - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Most R packages used in `prettyClusters` are available on [CRAN](https://cran.r-project.org/).  Note that most of the core tidyverse packages - dplyr, ggplot2, stringr, tibble, tidyr - get used at some point, so i'd suggest installing it all.
+#### Installing R and RStudio
+If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  
+
+If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  
+
+If you are on MacOS, make sure you have XCode installed, and install [gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) and [XQuartz](https://www.xquartz.org/).  The first two are going to be necessary for building packages from source, and XQuartz is necessary for graphics in some R packages.  If you aren't sure you have XCode installed, run the following in Terminal and it'll either tell you it is installed or install itself:
+```
+%   xcode-select --install
+```
+
+NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I do not have an M1 computer and can neither verify the problems myself nor validate possible solutions. However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases from GitHub; change the source directory if you installed `gcc` via brew or macports):
+```
+ln -s /usr/local/gfortran /opt/R/arm64
+```
+You may also want to add the following to `~/.R/Makevars`:
+```
+FC = /usr/local/gfortran/bin/gfortran
+F77 = /usr/local/gfortran/bin/gfortran
+FLIBS = -L/usr/local/gfortran/lib -lgfortran -lm
+```
+During package installation in R, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below), or simply copying the files into that directory:
+```
+brew install xz
+ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
+ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma /opt/R/arm64/include/lzma
+```
+Note that these hacks may break when, say, you update `gfortran` or `xz` or R/RStudio - hopefully as R for M1 computers matures, we'll get actual solutions.
+
+#### Installing R packages
+Most R packages used in `prettyClusters` are available as precompiled packages on [CRAN](https://cran.r-project.org/); a few are found in other repositories or need to be compiled from source, which is why I suggested installing `gfortran` and XCode and/or rtools.  Note that most of the core tidyverse packages - dplyr, ggplot2, stringr, tibble, tidyr - get used at some point, so I'd suggest installing it all.  
 ```
 install.packages(c("data.table", "devtools", "gggenes", "ggraph", "ggtext", "igraph", "magrittr", "pheatmap", "pvclust", "rlang", "scales", "seqinr", "tidygraph", "tidyverse", "utils", "viridis"))
 ```
@@ -25,7 +54,7 @@ devtools::install_github("g-e-kenney/prettyClusters")
 ```
 
 ### blast, mafft, and hmmer
-In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat emptor on that front.
+In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat emptor on that front.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and all 3 tools can be downloaded from some of the common package systems:
 
 #### macOS
 If you're a [homebrew](https://brew.sh/) user:
