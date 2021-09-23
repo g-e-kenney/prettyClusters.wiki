@@ -14,7 +14,7 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 
 NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I do not have an M1 computer and can neither verify the problems myself nor validate possible solutions. However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases from GitHub; change the source directory if you installed `gcc` via brew or macports):
 ```
-ln -s /usr/local/gfortran /opt/R/arm64
+%   ln -s /usr/local/gfortran /opt/R/arm64
 ```
 You may also want to add the following to `~/.R/Makevars`:
 ```
@@ -24,9 +24,9 @@ FLIBS = -L/usr/local/gfortran/lib -lgfortran -lm
 ```
 During package installation in R, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below), or simply copying the files into that directory:
 ```
-brew install xz
-ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
-ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma /opt/R/arm64/include/lzma
+%   brew install xz
+%   ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
+%   ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma /opt/R/arm64/include/lzma
 ```
 Note that these hacks may break when, say, you update `gfortran` or `xz` or R/RStudio - hopefully as R for M1 computers matures, we'll get actual solutions.
 
