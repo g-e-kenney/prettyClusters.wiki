@@ -55,10 +55,10 @@ Run as:
 ```
 
 ### Scaffold download from GenBank
-With a list of bulk NCBI accession codes for scaffolds of interest, [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6) can be used to download the scaffolds.  Some epost/efetch-based scripts for this that I have not yet vetted are on [Biostars](https://www.biostars.org/p/66921/).
+With a list of bulk NCBI accession codes for scaffolds of interest, [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6) can be used to download the scaffolds.  Some epost/efetch-based scripts for this that I have not yet vetted are on [Biostars](https://www.biostars.org/p/66921/).  There's also a web interface called [Batch Entrez](https://www.ncbi.nlm.nih.gov/sites/batchentrez).  From a given tBLASTn search against NR or WGS, you can also choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  Note that these must be nucleotide records; a BLASTp query will produce records for single proteins, and those are not suitable for analyzing genome neighborhoods.  Some of the nucleotide records will be huge (entire genomes); you can manually open the Graphics view for any given accession and export the ~50kb around your blast hit as a GenBank file, but that's relatively time-intensive.
 
-### Splitting files with multiple GenBank records voa `splitgb.py`
-Multi-GB files cause issues with `genbankr` in R, so we've got to split them.  BioPython script:
+### Splitting files with multiple GenBank records via `splitgb.py`
+Multi-GenBank files cause issues with `genbankr` in R, so we've got to split them.  BioPython script:
 ```
 ##!/opt/local/bin/python                                                                                                    
 # splitgb.py                                                                                                   
