@@ -13,10 +13,15 @@ In all cases, I've erred on the side of producing too many output files rather t
 A standard prettyClusters run begins with metadata and .faa-formatted protein sequences for your genes of interest, as exported from JGI's IMG-MER database. A list of genes can be compiled in a number of ways - BLAST-based searches, use of the function cart to get sequences belonging to specific families, specialized tools like the IMG-ABC suite, etc.  No matter how you got your genes of interest, you'll want to get them into your [Gene Cart](https://img.jgi.doe.gov/cgi-bin/mer/main.cgi?section=GeneCartStor&page=geneCart) (login required), head to the Upload & Export & Save tab, and export both the metadata ("Gene data in tab-delimited format to Excel") and the amino acid sequences ("FASTA Amino Acid format").
 
 #### Loading the package and setting your working directory
-Before you use `prettyClusters` for the first time, you might want to check out the [install guide](https://github.com/g-e-kenney/prettyClusters/wiki/preparing-to-use-prettyClusters).  Otherwise, you'll just need to load the package and set your working directory to where your files are.
+Before you use `prettyClusters` for the first time, you might want to check out the [install guide](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide).  Otherwise, you'll just need to load the package and set your working directory to where your files are.
 ```
 library(prettyClusters)
 setwd("/your/path/here")
+```
+Note that if you're on Windows, you'll use slashes going the wrong direction for your directory (the other option is to replace every "\" with "\\".)
+```
+library(prettyClusters)
+setwd("C:/your/path/here")
 ```
 
 ### Generating neighbors for your genes of interest with `generateNeighbors`
