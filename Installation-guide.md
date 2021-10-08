@@ -60,8 +60,8 @@ Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/MISCELL
 ```
 If you're not sure what directories to add, but you know that mafft or blastp work in the Terminal, check your profile files and see what the PATH variables contain there:
 ```
-more ~/.zshrc
-more ~/.bash_profile
+%   more ~/.zshrc
+%   more ~/.bash_profile
 ```
 You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat emptor on that front.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and all 3 tools can be downloaded from some of the common package systems:
 
