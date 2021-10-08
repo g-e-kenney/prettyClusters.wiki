@@ -12,7 +12,7 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 %   xcode-select --install
 ```
 
-NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I do not have an M1 computer and can neither verify the problems myself nor validate possible solutions. However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases from GitHub; change the source directory if you installed `gcc` via brew or macports):
+NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I do not have an M1 computer and can neither verify the problems myself nor validate possible solutions. However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gcc` via brew or macports):
 ```
 %   ln -s /usr/local/gfortran /opt/R/arm64
 ```
@@ -52,12 +52,16 @@ Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'l
 ```
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
-One last note:  
 
 ### blast, mafft, and hmmer
 In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for, either via R commands as below, or via editing your .Renviron file:
 ```
-Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/PATH/HERE")
+Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/MISCELLANEOUS/PATHS/HERE")
+```
+If you're not sure what directories to add, but you know that mafft or blastp work in the Terminal, check your profile files and see what the PATH variables contain there:
+```
+more ~/.zshrc
+more ~/.bash_profile
 ```
 You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat emptor on that front.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and all 3 tools can be downloaded from some of the common package systems:
 
@@ -70,9 +74,9 @@ If you're a [homebrew](https://brew.sh/) user:
 ```
 Or if you prefer [macports](https://www.macports.org/):
 ```
-%   port install ncbi-blast+
-%   port install mafft
-%   port install hmmer
+%   sudo port install ncbi-blast+
+%   sudo port install mafft
+%   sudo port install hmmer
 ``` 
 
 #### wsl (Ubuntu on Windows)
@@ -87,10 +91,27 @@ Ubuntu apt-based package instructions below; if you use something else, you prob
 For extracting data from GenBank formatted files, I use a range of additional tools.  Depending on what you're trying to do, it might be a good idea to use them too.
 
 #### python
-It can be a good idea to use a local install of python rather than the OS version, so that you can control updates.  Homebrew and MacPorts are fine options, and can be installed as above.
+It can be a good idea to use a local install of python rather than the OS version, so that you can control updates.  Homebrew and MacPorts are fine options, and python can be installed as above.
+```
+%   brew install python
+```
+or
+```
+%   sudo port install python39
+%   sudo port select --set python python39
+%   sudo port select --set python3 python39
+``` 
 
 #### BioPerl
-As with python, it can be good to have a version of perl that is not the MacOS-controlled default.  You can install it via MacPorts or Homebrew as above (or from other sources like [perlbrew](https://install.perlbrew.pl), and then install the BioPerl modules. Start by opening up CPAN:
+As with python, it can be good to have a version of perl that is not the MacOS-controlled default.  You can install it via MacPorts or Homebrew as above (or from other sources like [perlbrew](https://install.perlbrew.pl):
+```
+%   brew install perl
+```
+or
+```
+%   sudo port install perl5
+``` 
+Then install the BioPerl modules. Start by opening up CPAN:
 ```
 %   perl -MCPAN -e shell
 ```
@@ -111,6 +132,9 @@ Emboss is helpful when working with self-annotated files (from RAST, prokka, etc
 ```
 %   brew install brewsci/bio/emboss
 ```
+
+#### InterProScan
+You will need access to a Linux machine when using InterProScan (or a cluster, which is what I run it on.)  If you're in a situation where you can and must set it up yourself, [install instructions](https://interproscan-docs.readthedocs.io/en/latest/UserDocs.html) are available.
 
 ### Cytoscape
 If you are working with datasets where you have run EFI-EST analyses, or if you want to view the neighborhood network, you may want to [download Cytoscape](https://cytoscape.org/) - it's cross-platform and Java-based.
