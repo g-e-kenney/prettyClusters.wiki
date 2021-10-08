@@ -45,7 +45,7 @@ This function takes a folder full of GenBank files, a list of locus tags for you
 gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "goiList.txt", neighborNum=10, geneName="genE", removeDupes=TRUE)
 ```
 #### Output for `gbToIMG`
-If everything's gone well, you should have the same output you would for `generateNeighbors` (followed by IMG-mediated download of neighbor metadata):  amino acid .faa files for protein sequences for genes of interest and their neighbors, and IMG-formatted metadata for genes and their neighbors, with an additional file contextualizing relationships between neighbors and genes of interest.  Note that gene, genome, and scaffold numbering are obviously faux-IMG only (the numbers are outside the ranges used there currently, and are generated fresh with every `gbToIMG` run), and the annotations will only be as good as the input GenBank files.  Some categories of annotations are not carried over in the default configuration of this function because they tend to be too heterogeneous; others may be a little ad hoc (e.g. genome accessions in Genome Name).
+If everything's gone well, you should have the same output you would for `generateNeighbors` (followed by IMG-mediated download of neighbor metadata):  amino acid .faa files for protein sequences for genes of interest and their neighbors, and IMG-formatted metadata for genes and their neighbors, with an additional file contextualizing relationships between neighbors and genes of interest.  Note that gene, genome, and scaffold numbering are obviously faux-IMG only (the numbers are outside the ranges used there currently, and are generated fresh with every `gbToIMG` run), and the annotations will only be as good as the input GenBank files.  
 
 ```
 head(gbToIMG$fauxIMGgenes[,1:5])
@@ -56,6 +56,7 @@ head(gbToIMG$fauxIMGgenes[,1:5])
 4 HMPREF0769_10704 3029400011             beta-lactamase 4029400000 ACJA02000001.1	
 5 HMPREF0793_0533  3031900011             beta-lactamase 4031900000 ACJB01000021.1				
 ```
+Some categories of annotations are not carried over in the default configuration of this function because they tend to be too heterogeneous; others may be a little ad hoc (e.g. genome accessions in Genome Name).  You may want to manually curate some of the annotations here - I usually move accessions into "Scaffold External Accession" or "GenBank Accession", for example, and edit the Genome Name using the Scaffold Name, and so on.  I'll often make any fixes in the gene-of-interest metadata and then use Terrible Excel Functions like INDEX/MATCH to populate the updated info in the larger neighbor metadata file.  
 
 ### Improving metadata quality with `incorpIprScan`
 Note that actually running InterProScan is outside the purview of this guide, since it's generally linux/cluster only and thus less widely available than this toolset.  The basic command that I use is as follows:
