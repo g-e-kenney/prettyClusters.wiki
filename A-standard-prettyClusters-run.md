@@ -18,7 +18,7 @@ Before you use `prettyClusters` for the first time, you might want to check out 
 library(prettyClusters)
 setwd("/your/path/here")
 ```
-Note that if you're on Windows, you'll use slashes going the wrong direction for your directory.
+Note that if you're on Windows, you'll use slashes going the wrong (non-Windows) direction for your filepath.  I promise this works.
 ```
 library(prettyClusters)
 setwd("C:/your/path/here")
