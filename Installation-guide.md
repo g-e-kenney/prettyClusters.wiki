@@ -52,9 +52,14 @@ Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'l
 ```
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
+One last note:  
 
 ### blast, mafft, and hmmer
-In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat emptor on that front.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and all 3 tools can be downloaded from some of the common package systems:
+In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for, either via R commands as below, or via editing your .Renviron file:
+```
+Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/PATH/HERE")
+```
+You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat emptor on that front.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and all 3 tools can be downloaded from some of the common package systems:
 
 #### macOS
 If you're a [homebrew](https://brew.sh/) user:
@@ -76,6 +81,35 @@ Ubuntu apt-based package instructions below; if you use something else, you prob
 %   apt install ncbi-blast+
 %   apt install mafft
 %   apt install hmmer
+```
+
+### Additional tools for working with UniProt, EMBL, and GenBank files:
+For extracting data from GenBank formatted files, I use a range of additional tools.  Depending on what you're trying to do, it might be a good idea to use them too.
+
+#### python
+It can be a good idea to use a local install of python rather than the OS version, so that you can control updates.  Homebrew and MacPorts are fine options, and can be installed as above.
+
+#### BioPerl
+As with python, it can be good to have a version of perl that is not the MacOS-controlled default.  You can install it via MacPorts or Homebrew as above (or from other sources like [perlbrew](https://install.perlbrew.pl), and then install the BioPerl modules. Start by opening up CPAN:
+```
+%   perl -MCPAN -e shell
+```
+Look for bioperl distributions and figure out which is the newest:
+```
+cpan> d /bioperl/
+Distribution    CJFIELDS/BioPerl-1.6.901.tar.gz
+Distribution    CJFIELDS/BioPerl-1.6.923.tar.gz
+Distribution    CJFIELDS/BioPerl-1.6.924.tar.gz
+```
+Now install it:
+```
+cpan> install CJFIELDS/BioPerl-1.6.924.tar.gz
+```
+
+#### emboss
+Emboss is helpful when working with self-annotated files (from RAST, prokka, etc.)  Installable via homebrew:
+```
+%   brew install brewsci/bio/emboss
 ```
 
 ### Cytoscape
