@@ -30,12 +30,12 @@ input_handle.close()
 ```
 Run at the command line:
 ```
-python gbk2faa.py
+%    python gbk2faa.py
 ```
 You'll need to blast for your proteins of interest, starting with a .fa-formatted input sequence (here `PROTEIN.fa`.)  Depending on your protein family, you can tweak the blast parameters as needed (e.g. percent identity cutoffs.)
 ```
-makeblastdb -in combo.fa -dbtype prot -out combo
-blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 -perc_identity 30
+%    makeblastdb -in combo.fa -dbtype prot -out combo
+%    blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 -perc_identity 30
 ```
 The output format for this is a tab-delimited textfile, and the IDs of subject sequences will be in the `sseqid` column.  You can filter results based on percent ID, e-value, etc.  The protein sequence IDs can be used for your locus tag input text file.  
 
@@ -60,7 +60,7 @@ head(gbToIMG$fauxIMGgenes[,1:5])
 ### Improving metadata quality with `incorpIprScan`
 Note that actually running InterProScan is outside the purview of this guide, since it's generally linux/cluster only and thus less widely available than this toolset.  The basic command that I use is as follows:
 ```
-./interproscan.sh -i neighborSeqs.fa -t p -o neighborSeqs_iprScan.txt -f TSV -iprlookup
+%    ./interproscan.sh -i neighborSeqs.fa -t p -o neighborSeqs_iprScan.txt -f TSV -iprlookup
 ```
 More detail on this function on the [wiki page](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-incorpIprScan), but basic usage:
 ```
