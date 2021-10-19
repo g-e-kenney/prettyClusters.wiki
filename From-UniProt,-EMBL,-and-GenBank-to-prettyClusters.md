@@ -58,7 +58,7 @@ Run as:
 With a list of bulk NCBI accession codes for scaffolds of interest, [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6) can be used to download the scaffolds.  Some epost/efetch-based scripts for this that I have not yet vetted are on [Biostars](https://www.biostars.org/p/66921/).  There's also a web interface called [Batch Entrez](https://www.ncbi.nlm.nih.gov/sites/batchentrez).  From a given tBLASTn search against NR or WGS, you can also choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  Note that these must be nucleotide records; a BLASTp query will produce records for single proteins, and those are not suitable for analyzing genome neighborhoods.  Some of the nucleotide records will be huge (entire genomes); you can manually open the Graphics view for any given accession and export the ~50kb around your blast hit as a GenBank file, but that's relatively time-intensive.
 
 ### Splitting files with multiple GenBank records via `splitgb.py`
-Multi-GenBank files cause issues with `genbankr` in R, so we've got to split them.  BioPython script:
+Multi-GenBank files cause issues with `genbankr` in R (though that's a bit downstream), so we've got to split them.  BioPython script for this:
 ```
 ##!/opt/local/bin/python                                                                                                    
 # splitgb.py                                                                                                   
@@ -72,10 +72,9 @@ To process every .gb file in the directory, run as:
 %   for file in *.gb ; do python3 splitgb.py $file ; done
 ```
 
-
 ### gbk2fna
 If the annotations are too much of a dumpster fire - poor ORF assignment, for example - you may want to start over with the nucleotide
-sequences and annotate them entirely yourself. 
+sequences and annotate them entirely yourself.  If so, and if it's too annoying to track down the nucleic acid-only file, you can extract the sequence via this script.
 ```
 ##!/opt/local/bin/python                                                                                                    
 #gbk2fna
@@ -96,7 +95,7 @@ Run as:
 ```
 
 ### Handling non-standard metadata from RAST, prokka, etc.
-A word of caution: some annotation tools like RAST generate GenBank-formatted files that aren't quite standard and that lack important fields.  In the .gff files that RAST can produce (for example), one can do some terrible sed-based regex stuff to make IDs into locus tags, handle some other weirdness, and generally make something that can be transformed into a passable GenBank file via the emboss tool seqret (available via [brewsci/bio](https://github.com/brewsci/homebrew-bio) on macOS): 
+A word of caution: some annotation tools like RAST generate GenBank-formatted files that aren't quite standard and that lack important fields - above all, a correct locus_tag identifier.  I've seen this in the [kBase](https://www.kbase.us/) version of [RAST](https://rast.nmpdr.org/rast.cgi), but it may be a larger issue.  Using the [.gff](https://useast.ensembl.org/info/website/upload/gff.html)/[.gff3](https://useast.ensembl.org/info/website/upload/gff3.html) files (_not_ [.gb/.gbk/.gbff](https://www.ncbi.nlm.nih.gov/Sitemap/samplerecord.html)) that can be produced for your newly annotated genome, one can do some terrible sed-based regex stuff to make IDs into locus tags, handle some other weirdness, and generally make something that can be transformed into a halfway passable GenBank file via the emboss tool seqret (available via [brewsci/bio](https://github.com/brewsci/homebrew-bio) on macOS): 
 ```
 %   sed -i '' "s/ID=/locus_tag=/g" *.gff
 %   sed -i '' "s/_mRNA//g" *.gff
@@ -106,8 +105,12 @@ A word of caution: some annotation tools like RAST generate GenBank-formatted fi
 %   sed -i '' "s/Parent=.*\$//g" *.gff
 %   seqret -sequence *.fa -feature -fformat gff -fopenfile *.gff -osformat genbank -auto
 ```
-
-Note that you'll also need to add `source` features for each scaffold, for which I don't have a great tool at the moment.  Use some BioPerl adapted from [here](https://github.com/thackl/seq-scripts/blob/master/bin/gb-add-trans) to retain the "products" tags to get translations added back in:
+You'll also need to add `source` feature for each scaffold, for which I don't have a great tool at the moment.  To do this, you can add it manually as the first thing under FEATURES in every GenBank file - "NNNNN" is just the scaffold length here, which you'll find as the length in bp on the very first (LOCUS) line.
+```
+FEATURES
+     source          1..NNNNN
+```
+The protein translations are missing at this stage; we can use some BioPerl adapted from [here](https://github.com/thackl/seq-scripts/blob/master/bin/gb-add-trans) to get translations added back into the "product" tags:
 ```
 #!/usr/bin/env perl                                                                                                                                                                                                       
 use strict;                                                                                                                                                                                                               
