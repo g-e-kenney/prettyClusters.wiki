@@ -2,11 +2,11 @@
 This tool takes advantage of the fully numeric and contiguous nature of gene_oids in the IMG database.  Given an IMG metadata table for a set of genes of interest (identified via BLAST, protein family-based filtering, or other methods), this tool generates IDs for genes that ought to be in the same neighborhood. These gene lists can be used to download the data-rich IMG metadata files for all all of those genes from the IMG database.  Note that if you're starting from GenBank files, you can skip this and use the `gbToIMG` accessory tool instead (possibly accompanied by `incorpIprScan` to improve annotations), although like all tools that involve parsing GenBank files, it's a bit finicky.
 #### Use of `generateNeighbors`
 ```
-generateNeighborsOut <- generateNeighbors(imgGenes = "imgGeneMetadata.txt", imgGeneSeqs = "imgGeneSeqs.fa", neighborNumber = 10, includeGene = TRUE, geneName = "genE") 
+generateNeighborsOut <- generateNeighbors(imgGenes = "20210101_img_genE.xls", imgGeneSeqs = "20210101_img_genE.fa", neighborNumber = 10, includeGene = TRUE, geneName = "genE") 
 This is a good default setting, but depending on what sort of gene clusters you are looking at, you might want to make the neighborNumber larger or smaller.
 ```
 #### Options
-- `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Required.
+- `imgGenes` Filename. IMG-formatted metadata file for genes of interest (has an .xls suffix as downloaded, but is actually a tab-delimited textfile). Required.
 - `imgGeneSeqs` Filename. Fasta-formatted sequence file for genes of interest. Required.
 - `neighborNumber` Integer. The number of neighbors upstream and downstream of the gene of interest to be analyzed. Required.
 - `includeGene` Boolean. Signals whether to include the genes of interest in the lists of "neighbors."  Currently this is suggested, since it makes diagram generation later easier. Defaults to TRUE.
