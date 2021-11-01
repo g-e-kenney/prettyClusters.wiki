@@ -6,8 +6,9 @@ This tool identifies sets of hypothetical proteins that are overrepresented in t
 This tool identifies genomic neighborhoods where contig ends result in small neighborhoods.  Since truncated neighborhoods can mis-weight genome neighborhood clustering, they can optionally be removed from further analyses.  Additionally, ostensible neighbors that aren't actually on the same scaffold as the gene of interest are removed.
 #### Use of `prepNeighbors`
 ```
-prepNeighborsOut <- prepNeighbors(imgGenes = "imgGeneMetadata.txt", imgNeighbors = "imgNeighborMetadata.txt", geneSeqs = "imgGeneSeqs.fa", neighborSeqs = "imgNeighborSeqs.fa", neighborsContext = "neighborsContext.txt", geneName = "genE", neighborNumber = 10, sysTerm = "wsl", efiRepnodes = FALSE, neighborThreshold = 0.025, hypoAnalysis = TRUE, clustMethod = "tidygraph", numThreads = 7, alphaVal = 0.95, bootStrap = 10, pidCutoff = 35, trimShortClusters = TRUE) 
+prepNeighborsOut <- prepNeighbors(imgGenes = "20210101_img_genE.xls", imgNeighbors = "20210101_img_genE_neighbors.xls", geneSeqs = "20210101_generateNeighbors_genE.fa", neighborSeqs = "20210101_img_genE_neighbors.fa", neighborsContext = "20210101_generateNeighbors_genE_context.txt", geneName = "genE", neighborNumber = 10, sysTerm = "nix", efiRepnodes = FALSE, neighborThreshold = 0.025, hypoAnalysis = TRUE, clustMethod = "tidygraph", numThreads = 7, pidCutoff = 35, trimShortClusters = TRUE) 
 ```
+This is a good initial setting, but several assumptions are being made:  that you're running on MacOS or a Unix system, that you want to identify hypothetical protein families (and use tidygraph to do so), and that you want to get rid of gene clusters that are on truncated contigs (i.e. the number of genes between your gene of interest and the contig end is less than your chosen neighborhood size.)
 #### Options
 - `imgGenes` Filename. IMG-formated metadata file for genes of interest. Required.
 - `imgNeighbors` Filename. IMG-formated metadata file for neighbors of genes of interest. Required.
@@ -38,8 +39,8 @@ prepNeighborsOut <- prepNeighbors(imgGenes = "imgGeneMetadata.txt", imgNeighbors
 - `20210101_neighborHypothetical_genE_tgCluster_x.fa` File. Present only if tidygraph is used. In subfolder with other equivalent files. FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster.  "x" is the cluster number. 
 - `20210101_neighborHypothetical_genE_tgCluster_x_mafft.fa` File. Present only if pvclust is used. In subfolder with other equivalent files.  FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster, MAFFT-aligned.  "x" is the cluster number. 
 - `20210101_neighborHypothetical_genE_clusterList.txt` File. Tab-delimited text file with two columns listing the gene_oid of every hypothetical protein and its cluster group (entered in the annotation as a "Hypofam" family.)
-- `20210101_neighborTrim_genE_imgGenesTrimmed.txt` File. IMG-formatted tab-delimited metadata text file of genes of interest with genes from short contigs removed.
-- `20210101_neighborTrim_genE_imgNeighborsTrimmed.txt` File. IMG-formatted tab-delimited metadata text file of neighbors of genes of interest with genes from short contigs or from incorrect scaffolds. Contains Hypofam annotations if neighborHypothetical was run.
-- `20210101_neighborTrim_genE_imgNeighborsContextTrimmed.txt` File. Tab-delimited list of IMG gene_oids for neighbors, their source genes, and the scaffolds of the source genes, with neighbors from short contigs or on incorrect scaffolds removed.
-- `20210101_neighborTrim_genE_imgGeneSequencesTrimmed.fa` File. FASTA-formatted set of amino acid sequences, trimmed to match the updated gene list.
-- `20210101_neighborTrim_genE_imgNeighborsSequencesTrimmed.fa` File. FASTA-formatted set of amino acid sequences, trimmed to match the updated neighbor list.  
+- `20210101_neighborTrim_genE_genes.txt` File. IMG-formatted tab-delimited metadata text file of genes of interest with genes from short contigs removed.
+- `20210101_neighborTrim_genE_neighbors.txt` File. IMG-formatted tab-delimited metadata text file of neighbors of genes of interest with genes from short contigs or from incorrect scaffolds. Contains Hypofam annotations if neighborHypothetical was run.
+- `20210101_neighborTrim_genE_neighborsContext.txt` File. Tab-delimited list of IMG gene_oids for neighbors, their source genes, and the scaffolds of the source genes, with neighbors from short contigs or on incorrect scaffolds removed.
+- `20210101_neighborTrim_genE_geneSeqs.fa` File. FASTA-formatted set of amino acid sequences, trimmed to match the updated gene list.
+- `20210101_neighborTrim_genE_neighborSeqs.fa` File. FASTA-formatted set of amino acid sequences, trimmed to match the updated neighbor list.  
