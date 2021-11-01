@@ -27,5 +27,5 @@ The wiki entries contain a more detailed description of the use of specific func
 - A [basic installation guide](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide) is the best starting point.
 ### Basic workflow
 - A [standard run](https://github.com/g-e-kenney/prettyClusters/wiki/A-standard-prettyClusters-run) for the `prettyClusters` toolset
-### Incorporation of EMBL and GenBank data
-- This is very much a work in progress, and doing this is using `prettyClusters` in Difficult mode, but I've got a [rough workflow](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files) for this as well.
+### Incorporation of data from other sources (EMBL, GenBank, private data)
+- This is very much a work in progress, and doing this is using `prettyClusters` in Difficult mode, but I've got a [rough workflow](https://github.com/g-e-kenney/prettyClusters/wiki/Preparing-data-from-non-IMG-sources-for-prettyClusters) for getting this data and doing some pre-processing to get it into standardized GenBank files, and from there, using [GenBank files](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files) as an input into `prettyClusters`. 
