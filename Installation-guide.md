@@ -132,8 +132,12 @@ Emboss is helpful when working with self-annotated files (from RAST, prokka, etc
 ```
 %   brew install brewsci/bio/emboss
 ```
+Or via MacPorts:
+```
+%   sudo port install EMBOSS
+```
 
-#### InterProScan
+### InterProScan
 You will need access to a Linux machine when using InterProScan (or a cluster, which is what I run it on.)  If you're in a situation where you can and must set it up yourself, [install instructions](https://interproscan-docs.readthedocs.io/en/latest/UserDocs.html) are available.
 
 ### Cytoscape
