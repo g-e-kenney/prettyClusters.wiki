@@ -1,5 +1,5 @@
 ## Getting data from the ENA or NCBI for `gbToIMG`
-Native IMG data is easier to work with, but some tools do not play nicely with IMG, and not all organism types are well-represented in all databases.  Unfortunately, there are a lot of terrible kludges involved in getting a bunch of input files that will work - particularly if you are doing any work with non-EMBL/NCBI files.  You probably want [enaBroswerTools](https://github.com/enasequence/enaBrowserTools), [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6), [emboss](http://emboss.sourceforge.net/), and functioning [BioPython](https://biopython.org/wiki/Getting_Started) and possibly even [BioPerl](https://github.com/bioperl/bioperl-live/blob/master/README.md) installations.  Yes, everything is terrible; there's a reason I recommend starting with IMG.
+Native IMG data is easier to work with, but some tools do not play nicely with IMG, and not all organism types are well-represented in all databases.  The methods described here are aimed towards getting data from the ENA/EMBL, UniProt, or NCBI databases (or from poorly annotated files) and making said data compatible with `prettyClusters`, using GenBank sequence+annotation files as an intermediate step.  Unfortunately, the data quality can be pretty heterogeneous, and when this is the case, a lot of terrible kludges may be required - particularly if you are doing any work with non-EMBL/NCBI files.  To make some of these kludges work, you may need [enaBroswerTools](https://github.com/enasequence/enaBrowserTools), [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6), [emboss](http://emboss.sourceforge.net/), and functioning [BioPython](https://biopython.org/wiki/Getting_Started) and possibly even [BioPerl](https://github.com/bioperl/bioperl-live/blob/master/README.md) installations.  Yes, everything is terrible; there's a reason I recommend starting with IMG.
 
 ### Getting a list of UniProt IDs for your genes of interest
 ...you can do this via a bunch of different methods.  [Blast](https://www.uniprot.org/blast/) on UniProt (or search by Pfam, TIGRfam, etc.), searches of several varieties on [hmmer at EMBL-EBI](https://www.ebi.ac.uk/Tools/hmmer/), etc.  The list of IDs can be submitted to UniProt via [retrive/ID mapping](https://www.uniprot.org/uploadlists/).  A metadata table for the results can be exported - make sure EMBL and RefSeq columns are enabled (they're under Databases: Sequences) - and the scaffold list can be scraped from that.  Note that you can also implement some other crude filters at this point - removing sequences below or above certain cutoffs, for example, or sequences with (or lacking) transmembrane helices.
@@ -33,7 +33,7 @@ Files will be compressed and (when extracted) will have .dat suffixes; this will
 %   for g in *.gz; do gunzip $g; done
 %   for f in *.dat; do mv -- "$f" "${f%.dat}.embl"; done 
 ```
-### Converting EMBL files to GenBank files via `embl2gbk.py`
+#### Converting EMBL files to GenBank files via `embl2gbk.py`
 To convert EMBL-formatted files into GenBank-formatted files for `genbankr`via a BioPython script::
 ```
 ##!/opt/local/bin/python                                                                                                    
@@ -53,11 +53,12 @@ Run as:
 ```
 %   python embl2gbk.py
 ```
+Before moving on, you'll want to [split](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters#splitting-files-with-multiple-genbank-records-via-splitgbpy) any multi-GenBank records.
 
 ### Scaffold download from GenBank
 With a list of bulk NCBI accession codes for scaffolds of interest, [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6) can be used to download the scaffolds.  Some epost/efetch-based scripts for this that I have not yet vetted are on [Biostars](https://www.biostars.org/p/66921/).  There's also a web interface called [Batch Entrez](https://www.ncbi.nlm.nih.gov/sites/batchentrez).  From a given tBLASTn search against NR or WGS, you can also choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  Note that these must be nucleotide records; a BLASTp query will produce records for single proteins, and those are not suitable for analyzing genome neighborhoods.  Some of the nucleotide records will be huge (entire genomes); you can manually open the Graphics view for any given accession and export the ~50kb around your blast hit as a GenBank file, but that's relatively time-intensive.
 
-### Splitting files with multiple GenBank records via `splitgb.py`
+#### Splitting files with multiple GenBank records via `splitgb.py`
 Multi-GenBank files cause issues with `genbankr` in R (though that's a bit downstream), so we've got to split them.  BioPython script for this:
 ```
 ##!/opt/local/bin/python                                                                                                    
@@ -71,10 +72,14 @@ To process every .gb file in the directory, run as:
 ```
 %   for file in *.gb ; do python3 splitgb.py $file ; done
 ```
+At this point, you should be ready to [move on](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files)  - there are one or two more steps I recommend before running [gbToIMG](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-gbToIMG).
 
-### gbk2fna
+### (Re)-annotating nucleic acid sequences
 If the annotations are too much of a dumpster fire - poor ORF assignment, for example - you may want to start over with the nucleotide
-sequences and annotate them entirely yourself.  If so, and if it's too annoying to track down the nucleic acid-only file, you can extract the sequence via this script.
+sequences and annotate them entirely yourself.  Alternately, some data sources (the NCBI's WGS database, MAG and metagenome reads, and even your own sequenced genomes) may lack annotations entirely.  If this is the case, you will need to add some annotations.  There are any number of non-free options for doing this, but I'll focus on free options here.  Note that the metadata for MAGs and metagenomes will be a slightly awkward fit for the default non-metagenome IMG metadata, and may require more manual curation and creative use of specific attributes.  
+
+#### Extracting nucleic acid sequences from GenBank files via `gbk2fna`
+If you have GenBank files with sequences and you lack the sequence-only file (or it's too annoying to track it down), you can extract the sequence via this script.
 ```
 ##!/opt/local/bin/python                                                                                                    
 #gbk2fna
@@ -94,8 +99,41 @@ Run as:
 %   python gbk2fna.py
 ```
 
-### Handling non-standard metadata from RAST, prokka, etc.
-A word of caution: some annotation tools like RAST generate GenBank-formatted files that aren't quite standard and that lack important fields - above all, a correct locus_tag identifier.  I've seen this in the [kBase](https://www.kbase.us/) version of [RAST](https://rast.nmpdr.org/rast.cgi), but it may be a larger issue.  Using the [.gff](https://useast.ensembl.org/info/website/upload/gff.html)/[.gff3](https://useast.ensembl.org/info/website/upload/gff3.html) files (_not_ [.gb/.gbk/.gbff](https://www.ncbi.nlm.nih.gov/Sitemap/samplerecord.html)) that can be produced for your newly annotated genome, one can do some terrible sed-based regex stuff to make IDs into locus tags, handle some other weirdness, and generally make something that can be transformed into a halfway passable GenBank file via the emboss tool seqret (available via [brewsci/bio](https://github.com/brewsci/homebrew-bio) on macOS): 
+#### Annotation using Prokka 
+So far, I've found [prokka](https://github.com/tseemann/prokka) to be relatively decent in terms of generating reasonable GenBank files.  (BIG CAVEAT: Prokka is for prokaryotes and will not deal with, say, fungal genomes correctly!!!!)  I currently just run a command-line version on a cluster via the following shell script (`multiProkka.sh`), but you may need to adapt it for your use.  You'll need functioning versions of Java and NCBI's blast tools.  This script assumes you've got a directory of .fna files (the contigs/scaffolds with your gene of interest) and want to annotate them individually.  If you have a smaller number of sequences and have more information about them (e.g. you have actual species names), you may want to run `prokka` on those sequences individually and provide the extra information in the annotation command so that the output files are more fleshed out.  Note that I haven't confirmed that kBase or other similar implementations of `prokka` have sound defaults and correctly configured GenBank outputs, so be careful.
+
+```
+#!/bin/bash  
+
+# variables                                                                                                                                                                                                   
+inputDir="/your/directory/here"
+
+# looping through files in the directory ending in .fna                                                                                                                                                       
+for file in ${inputDir}/*.fna
+do
+    # naming makes a base assumption: you'll use the filename (possibly an accession ID?) to dictate the locus tag naming.                                                                                                      
+    name=${file##*/}
+    base=${name%.fna}
+    outputDir=${inputDir}/${base}
+    prefixDate=$(date +"%Y%C%d")
+    fullPrefix=${prefixDate}_${base}_
+    # actually running prokka                                                                                                                                                                                 
+    # NOTE: as currently configured, this does NOT fill in genus, species, etc.                                                                                                                               
+    # if there are issues downstream, forcing NCBI compliance may help                                                                                                                                        
+    # add the --compliant tag                                                                                                                                                                                 
+    prokka --outdir ${outputDir} --locustag ${base} --prefix ${fullPrefix}--metagenome --addgenes --gcode 11 ${file}
+
+    # also note: may give errors when using old versions of tbl2asn, but the .gbf/etc. results are still fine, so, meh.                                                                                                          
+done
+```
+At this point, you should have passable GenBank files and you should be ready to [move on](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files).  You might have to do a little more metadata cleanup after [gbToIMG](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-gbToIMG) or [incorpIprScan](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-incorpIprScan) than you would with a full NCBI/EMBL/IMG entry, but at least all the tools should run.
+
+#### RAST(tk)
+A word of caution: at least some implementations of RAST generate GenBank-formatted files that aren't quite standard and that lack important fields - above all, a correct locus_tag identifier.  I've seen this in the [kBase](https://www.kbase.us/) version of [RAST](https://rast.nmpdr.org/rast.cgi), but it may be a larger issue.  Use `prokka` if you can!  
+
+Note also that if you are using RAST via kBase, there are a bunch of kinds of genome "objects" that will not return the sorts of annotations you may want: the most cautious approach is to upload all the .fna files as individual files (_not_ a multi-.fna file), opt for "Batch Import Assembly", opt for "Annotate Multiple Microbial Assemblies wth RASTtk" (multiple assemblies so that they don't get treated as scaffolds in one genome), and export the .gff & .fna files (...and if kBase has a good way to do this as a batch job, I haven't identified it - when I've done this, I've done a manual export from my data browser for each annotated file.  It may be easier to use the [RAST server](https://rast.nmpdr.org/) or a local install - I haven't verified that those make the same slightly iffy GenBank files that kBase does (no "source" feature, no "locus_tag" IDs, no amino acid translations), you can follow the same steps to clean up your output.  
+
+To do this, we'll take the [.gff](https://useast.ensembl.org/info/website/upload/gff.html)/[.gff3](https://useast.ensembl.org/info/website/upload/gff3.html) files (_not_ [.gb/.gbk/gbf/.gbff](https://www.ncbi.nlm.nih.gov/Sitemap/samplerecord.html)) that can be produced for your newly annotated genome, one can do some terrible sed-based regex stuff to make IDs into locus tags, handle some other weirdness, and generally make something that can be transformed into a halfway passable GenBank file via the emboss tool seqret (available via [brewsci/bio](https://github.com/brewsci/homebrew-bio) on macOS): 
 ```
 %   sed -i '' "s/ID=/locus_tag=/g" *.gff
 %   sed -i '' "s/_mRNA//g" *.gff
@@ -230,4 +268,4 @@ Run as:
 ./gb-aa.sh  genome.genbank > genome.gb
 ```
 
-And now you ought to have something that looks GenBank-ish enough to proceed with.  Finally, note that if you've reannotate things, you'll need to re-ID your list of genes of interest, with whatever locus tags they now have - depending on how you IDed them to begin with, this may be more or less painful.  (Blasting your starting sequences against extracted coding sequences, for example, or running extracted coding sequences against a .hmm via hmmsearch.)  This starts to get pretty project-specific, unfortunately, making it hard to provide a generic guide.
+And now you ought to have something that looks GenBank-ish enough to [proceed with](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files).  
