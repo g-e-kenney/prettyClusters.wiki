@@ -1,11 +1,13 @@
-## Getting data from the ENA or NCBI for `gbToIMG`
+## Getting adequately formatted GenBank files for `prettyClusters`
 Native IMG data is easier to work with, but some tools do not play nicely with IMG, and not all organism types are well-represented in all databases.  The methods described here are aimed towards getting data from the ENA/EMBL, UniProt, or NCBI databases (or from poorly annotated files) and making said data compatible with `prettyClusters`, using GenBank sequence+annotation files as an intermediate step.  Unfortunately, the data quality can be pretty heterogeneous, and when this is the case, a lot of terrible kludges may be required - particularly if you are doing any work with non-EMBL/NCBI files.  To make some of these kludges work, you may need [enaBroswerTools](https://github.com/enasequence/enaBrowserTools), [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6), [emboss](http://emboss.sourceforge.net/), and functioning [BioPython](https://biopython.org/wiki/Getting_Started) and possibly even [BioPerl](https://github.com/bioperl/bioperl-live/blob/master/README.md) installations.  Yes, everything is terrible; there's a reason I recommend starting with IMG.
 
 ### Getting a list of UniProt IDs for your genes of interest
 ...you can do this via a bunch of different methods.  [Blast](https://www.uniprot.org/blast/) on UniProt (or search by Pfam, TIGRfam, etc.), searches of several varieties on [hmmer at EMBL-EBI](https://www.ebi.ac.uk/Tools/hmmer/), etc.  The list of IDs can be submitted to UniProt via [retrive/ID mapping](https://www.uniprot.org/uploadlists/).  A metadata table for the results can be exported - make sure EMBL and RefSeq columns are enabled (they're under Databases: Sequences) - and the scaffold list can be scraped from that.  Note that you can also implement some other crude filters at this point - removing sequences below or above certain cutoffs, for example, or sequences with (or lacking) transmembrane helices.
 
-### Scaffold download from EMBL via `enaDataGet.py`
-With a list of scaffolds containing genes of interest, [enaBroswerTools](https://github.com/enasequence/enaBrowserTools) can be used to bulk download those scaffolds from EMBL.  The first step targets non-WGS scaffolds (note: correct the enaDataGet.py path as necessary):
+### EMBL as a source of scaffolds
+EMBL/ENA accession IDs are often included with UniProt records.  With a list of scaffolds containing genes of interest, [enaBroswerTools](https://github.com/enasequence/enaBrowserTools) can be used to bulk download those scaffolds from EMBL.  
+#### Using `enaBrowserTools`to download sequences
+The first step targets non-WGS scaffolds using the `enaDataGet.py` script from `enaBrowserTools` (note: correct the enaDataGet.py path as necessary):
 ```
 #!/bin/bash
 # get-embl-genomes.sh
@@ -16,7 +18,7 @@ Run as:
 ```
 %   bash get-embl-genomes.sh 
 ```
-The second list  uses trimmed IDs for WGS sequences (remove the last 6 numbers and sometimes an additional final 0 via regex in emacs or vim).
+The second step uses trimmed IDs for WGS sequences (remove the last 6 numbers and sometimes an additional final 0 via regex in emacs or vim).
 ```
 #!/bin/bash                                                                                                                 
 # get-embl-wgs-genomes.sh
@@ -28,7 +30,7 @@ Run as:
 %   bash get-embl-wgs-genomes.sh 
 ```
 
-Files will be compressed and (when extracted) will have .dat suffixes; this will handle that:
+Files will be compressed and (when extracted) will have .dat suffixes; you can fix that quickly at the command line:
 ```
 %   for g in *.gz; do gunzip $g; done
 %   for f in *.dat; do mv -- "$f" "${f%.dat}.embl"; done 
@@ -56,7 +58,7 @@ Run as:
 Before moving on, you'll want to [split](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters#splitting-files-with-multiple-genbank-records-via-splitgbpy) any multi-GenBank records.
 
 ### Scaffold download from GenBank
-With a list of bulk NCBI accession codes for scaffolds of interest, [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6) can be used to download the scaffolds.  Some epost/efetch-based scripts for this that I have not yet vetted are on [Biostars](https://www.biostars.org/p/66921/).  There's also a web interface called [Batch Entrez](https://www.ncbi.nlm.nih.gov/sites/batchentrez).  From a given tBLASTn search against NR or WGS, you can also choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  Note that these must be nucleotide records; a BLASTp query will produce records for single proteins, and those are not suitable for analyzing genome neighborhoods.  Some of the nucleotide records will be huge (entire genomes); you can manually open the Graphics view for any given accession and export the ~50kb around your blast hit as a GenBank file, but that's relatively time-intensive.
+There are a number of ways you can get scaffolds with genes of interest from NCBI.  From a given tBLASTn search against NR or WGS, you can also choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  Note that these must be nucleotide records; a BLASTp query will produce records for single proteins, and those are not suitable for analyzing genome neighborhoods.  Some of the nucleotide records will be huge (entire genomes); you can manually open the Graphics view for any given accession and export the ~50kb around your blast hit as a GenBank file, but that's relatively time-intensive.  Alternately, with a list of bulk NCBI accession codes for scaffolds of interest (from UniProt or any other source), [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6) can be used to download the scaffolds.  Some epost/efetch-based scripts for this that I have not yet vetted are on [Biostars](https://www.biostars.org/p/66921/).  There's also a web interface called [Batch Entrez](https://www.ncbi.nlm.nih.gov/sites/batchentrez).  
 
 #### Splitting files with multiple GenBank records via `splitgb.py`
 Multi-GenBank files cause issues with `genbankr` in R (though that's a bit downstream), so we've got to split them.  BioPython script for this:
