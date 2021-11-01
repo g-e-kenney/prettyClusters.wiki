@@ -2,8 +2,10 @@
 This function is a quick-and-dirty way to identify subsets of genes that are similar.  It's useful if you have a big, vague family that shows up a lot near your genes of interest - TonB-dependent transporters! Beta-lactamases! - and you want to a quick indication of whether or not they're actually all closely related or not.  Like prepNeighbors, this uses an all-by-all blast, combined with [tidygraph](https://github.com/thomasp85/tidygraph) (and [ggraph](https://github.com/thomasp85/ggraph)).  It'll add the subgroup families to the Hypofam ("hypothetical family") column in the metadata file, so that you can include them in downstream analyses if desired. 
 #### Use of `identifySubgroups`
 ```
-identifySubgroupsOut <- identifySubgroups(geneList = "geneList.txt", imgNeighbors = "imgNeighbors.txt", imgNeighborSeqs = "imgneighborSeqs.fa", geneName = "genE", subgroupDesc="enzymes", cutoffType = "identity", cutoffValue = 45, sysTerm = "nix", numThreads = 8)
+identifySubgroupsOut <- identifySubgroups(geneList = "20210101_genE-neighbors_tbdts.txt", imgNeighbors = "20210101_neighborClusters_genE_repnodes_neighborMetadata.txt ", imgNeighborSeqs = "20210101_repnodeTrim_genE_repnodeNeighborSeqs.fa", geneName = "genE", subgroupDesc="TBDT", cutoffType = "identity", cutoffValue = 45, sysTerm = "nix", numThreads = 8)
 ```
+Note:  I often end up running this after I've already gone through the rest of the suite, when it's clear that I may have several different types of an abundant neighbor family.  In this example, I've got a list of TBDTs in the neighborhoods of repnodes and I'm using a 45% identity cutoff to group them into subgroups.  
+
 #### Options
 - `geneList` Filename. For a text file containing a list of the IMG gene_oids that you want to analyze in a single column, with "gene_oid" as a header. Required.
 - `imgNeighbors` Filename. For a text file containing the metadata for the neighbors of your primary genes of interest, including the subset this function will be analyzing.  Required. 
