@@ -12,7 +12,7 @@ You can then run a little python script to extract all the amino acid sequences 
 from Bio import SeqIO
 # files
 gbk_filename = "combo.gb"
-faa_filename = "combo.aa"
+faa_filename = "combo.fa"
 input_handle  = open(gbk_filename, "r")
 output_handle = open(faa_filename, "w")
 # actual thing
@@ -35,12 +35,12 @@ Run at the command line:
 You'll need to blast for your proteins of interest, starting with a .fa-formatted input sequence (here `PROTEIN.fa`.)  Depending on your protein family, you can tweak the blast parameters as needed (e.g. percent identity cutoffs.)
 ```
 %    makeblastdb -in combo.fa -dbtype prot -out combo
-%    blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 -perc_identity 30
+%    blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 -perc_identity 20
 ```
 The output format for this is a tab-delimited textfile, and the IDs of subject sequences will be in the `sseqid` column.  You can filter results based on percent ID, e-value, etc.  The protein sequence IDs can be used for your locus tag input text file.  Note that if there should be just one hit for your protein family per scaffold sequence, you may find it easier to just return the best result, and do do that you can add another term to your blast search(`-max_targ_seqs 1`) - but be careful, because this may not be a good assumption for all protein families.  
 
 ### Generating gene and neighbor sequences and metadata with `gbToIMG`
-This function takes a folder full of GenBank files, a list of locus tags for your genes of interest, and uses that to construct faux-IMG-formatted metadata that can be used with the rest of the `prettyClusters` toolset.  Note that this function thus effectively replaces `generateNeighbors`.  GenBank files with no annotations will be skipped, as will GenBank files that do not have any locus tags matching entries on your list of genes of interest.  
+This function takes a folder full of GenBank files, a list of locus tags for your genes of interest, and uses that to construct faux-IMG-formatted metadata that can be used with the rest of the `prettyClusters` toolset.  Note that this function thus effectively replaces `generateNeighbors`.  GenBank files with no annotations will be skipped (if you have a lot of these, consider following my [DIY annotation](https://github.com/g-e-kenney/prettyClusters/wiki/Preparing-data-from-non-IMG-sources-for-prettyClusters#re-annotating-nucleic-acid-sequences) guide), as will GenBank files that do not have any locus tags matching entries on your list of genes of interest.  
 ```
 gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "goiList.txt", neighborNum=10, geneName="genE", removeDupes=TRUE)
 ```
@@ -59,7 +59,7 @@ head(gbToIMG$fauxIMGgenes[,1:5])
 Some categories of annotations are not carried over in the default configuration of this function because they tend to be too heterogeneous; others may be a little ad hoc (e.g. genome accessions in Genome Name).  You may want to manually curate some of the annotations here - I usually move accessions into "Scaffold External Accession" or "GenBank Accession", for example, and edit the Genome Name using the Scaffold Name, and so on.  I'll often make any fixes in the gene-of-interest metadata and then use Terrible Excel Functions like INDEX/MATCH to populate the updated info in the larger neighbor metadata file.  
 
 ### Improving metadata quality with `incorpIprScan`
-Note that actually running InterProScan is outside the purview of this guide, since it's generally linux/cluster only and thus less widely available than this toolset.  The basic command that I use is as follows:
+Note that actually running InterProScan is outside the purview of this guide, since it's generally linux/cluster only and thus less widely available than this toolset.  However, I strongly recommend figuring out a way to do it, since few GenBank files actually include explicit protein family information, and your ability to use the rest of the toolset will be significantly affected by mediocre annotation (you'll have a _lot_ of spuriously labeled hypothetical proteins.)  The basic command that I use is as follows:
 ```
 %    ./interproscan.sh -i neighborSeqs.fa -t p -o neighborSeqs_iprScan.txt -f TSV -iprlookup
 ```
@@ -80,3 +80,16 @@ head(incorpIPRscan$fauxIMGneighbors[,21:29]
 5 pfam13529                                                                                                                    IPR016997
 6 pfam00149 TIGR03729                                                                                      IPR022302 IPR004843 IPR029052
 ```
+
+### Moving onto the rest of the `prettyClusters` toolset
+At this point, one quick note:  If you are using a combination of IMG and non-IMG data, this is the point where you will want to combine the datasets.  That should include sequence and metadata files for your post-`generateNeighbors` IMG data and sequence and metadata files for your post-`incorpIprScan` (or post-`gbToIMG`) non-IMG data.  The laziest way to do this is via the command line, but you can also use your text editor of choice, or something like Excel (for the tabular data):
+```
+%   cat 20210101_generateNeighbors_genE.fa 20210101_gb2img_genE_geneSeqs.fa > 20210101_combo_genE.fa 
+%   cat 20210101_img_genE_neighbors.fa 20210101_gb2img_genE_neighborSeqs.fa > 20210101_combo_genE_neighbors.fa 
+%   cat 20210101_img_genE.xls 20210101_gb2img_genE_geneData.txt > 20210101_combo_genE.txt 
+%   cat 20210101_img_genE_neighbors.xls 20210101_incorpIprScan_genE_neighborData.txt > 20210101_combo_genE_neighbors.txt
+%   cat 20210101_generateNeighbors_genE_context.txt 20210101_gb2img_genE_neighborcontext.txt > 20210101_combo_genE_context.txt
+```
+However, two important notes:  you'll need to delete the extra set of column headers that will end up in the metadata and context files if you do this, and you'll want to check and make sure that columns are all in the same order!  (They _should_ be, but it's best to be sure.)  This is also a good point to go into the metadata and make any changes necessary.  There isn't a one-to-one correlation between GenBank features and IMG metadata fields, and while `gbToIMG` does its best, it has issues with some fields.  In particular, the Genome Name may need some repair, and the accession may need to be moved to another column.  For MAGs and metagenomes, you'll probably need to find some compromise that re-uses a not-quite-appropriate column for the bin, the metagenome source, etc.  The Genome Name is used in `prettyClusterDiagrams`, so try to keep that unique, legible, and informative.  
+
+Once you've done this, you're ready to move onto the [standard workflow](https://github.com/g-e-kenney/prettyClusters/wiki/A-standard-prettyClusters-run#preliminary-data-processing-with-prepneighbors), starting with `prepNeighbors`.
