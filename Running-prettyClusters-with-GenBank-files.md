@@ -1,8 +1,8 @@
 ## Are GenBank files compatible with `prettyclusters`?
-...sorta?  Getting relatively standard GenBank files that have halfway-functional annotations can be challenging.  I've got a [rough guide](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters) on some of the steps that might be necessary, depending on the source.  Once you're armed with some relatively well-formed GenBank files, though, `gbToIMG` and `incorpIprScan` are functions that can replace `generateNeighbors` as the entry point into the `prettyClusters` tool set.
+...sorta?  Getting relatively standard GenBank files that have halfway-functional annotations can be challenging, and a surprising number of sources and programs yield malformed GenBank files that will break some of the tools used here.  I've got a [rough guide](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters) on some of the steps that might be necessary to get usable GenBank files, depending on the source (unannotated MAGs or WGS datasets, .  Once you're armed with some relatively well-formed GenBank files, though, `gbToIMG` and `incorpIprScan` are functions that can replace `generateNeighbors` as the entry point into the `prettyClusters` tool set.
 
 ### Preparing for gb2IMG
-You'll need a list of locus tags for your genes of interest.  If you don't have this, you can re-generate it by making all your .gb files into one ginormous multi-GenBank file, extracting the amino acid sequences, blasting against them, and extracting the list of locus tags from the blast results.  Making the multi-GenBank file in a terminal window is straightforward:
+You'll need a list of locus tags for your genes of interest.  If you don't have this, you can re-generate it by making all your .gb files into one ginormous multi-GenBank file, extracting the amino acid sequences (if you don't have the amino acid fasta files already), blasting against them, and extracting the list of locus tags from the blast results.  Making the multi-GenBank file in a terminal window is straightforward:
 ```
 %    cat *.gb > combo.gb
 ```
@@ -36,8 +36,7 @@ You'll need to blast for your proteins of interest, starting with a .fa-formatte
 ```
 %    makeblastdb -in combo.fa -dbtype prot -out combo
 %    blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 -perc_identity 30
-```
-The output format for this is a tab-delimited textfile, and the IDs of subject sequences will be in the `sseqid` column.  You can filter results based on percent ID, e-value, etc.  The protein sequence IDs can be used for your locus tag input text file.  
+The output format for this is a tab-delimited textfile, and the IDs of subject sequences will be in the `sseqid` column.  You can filter results based on percent ID, e-value, etc.  The protein sequence IDs can be used for your locus tag input text file.  Note that if there should be just one hit for your protein family per scaffold sequence, you may find it easier to just return the best result, and do do that you can add another term to your blast search(`-max_targ_seqs 1`) - but be careful, because this may not be a good assumption for all protein families.  
 
 ### Generating gene and neighbor sequences and metadata with `gbToIMG`
 This function takes a folder full of GenBank files, a list of locus tags for your genes of interest, and uses that to construct faux-IMG-formatted metadata that can be used with the rest of the `prettyClusters` toolset.  Note that this function thus effectively replaces `generateNeighbors`.  GenBank files with no annotations will be skipped, as will GenBank files that do not have any locus tags matching entries on your list of genes of interest.  
