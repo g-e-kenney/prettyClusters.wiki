@@ -3,6 +3,7 @@ This tool takes advantage of the fully numeric and contiguous nature of gene_oid
 #### Use of `generateNeighbors`
 ```
 generateNeighborsOut <- generateNeighbors(imgGenes = "imgGeneMetadata.txt", imgGeneSeqs = "imgGeneSeqs.fa", neighborNumber = 10, includeGene = TRUE, geneName = "genE") 
+This is a good default setting, but depending on what sort of gene clusters you are looking at, you might want to make the neighborNumber larger or smaller.
 ```
 #### Options
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Required.
