@@ -5,8 +5,9 @@ This tool is designed to supplement `gbToIMG`, though it can also be used to add
 ```
 #### Use of `incorpIprScan`
 ```
-incorpIprScanOutput <- incorpIprScan(iprScanSource = "iprScanfile.txt", imgNeighborsSource = "imgNeighborsData.txt", geneName = "genE", addPfam = TRUE, addTigrfam = TRUE, addIPRfam = TRUE)
+incorpIprScanOutput <- incorpIprScan(iprScanSource = "20210101_genE_iprScanfile.txt", imgNeighborsSource = "20210101_gb2img_genE_neighborData.txt", geneName = "genE", addPfam = TRUE, addTigrfam = TRUE, addIPRfam = TRUE)
 ```
+Note that in this example, I'm using a `gbToIMG` output file as my metadata source, but you could also use this to add updated InterPro annotations to older IMG data.  In this example, I'm populating the Pfam and TIGRfam fields as well.
 #### Options
 - `iprScanSource` Filename. For text file containing InterProScan output. Required.
 - `imgNeighborsSource` Filename. For a text file IMG-formatted metadata for neighbors of genes of interest.  Required. 
