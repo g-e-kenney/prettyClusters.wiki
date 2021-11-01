@@ -36,6 +36,7 @@ You'll need to blast for your proteins of interest, starting with a .fa-formatte
 ```
 %    makeblastdb -in combo.fa -dbtype prot -out combo
 %    blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 -perc_identity 30
+```
 The output format for this is a tab-delimited textfile, and the IDs of subject sequences will be in the `sseqid` column.  You can filter results based on percent ID, e-value, etc.  The protein sequence IDs can be used for your locus tag input text file.  Note that if there should be just one hit for your protein family per scaffold sequence, you may find it easier to just return the best result, and do do that you can add another term to your blast search(`-max_targ_seqs 1`) - but be careful, because this may not be a good assumption for all protein families.  
 
 ### Generating gene and neighbor sequences and metadata with `gbToIMG`
