@@ -5,7 +5,7 @@ Before using, you'll need to export the node metadata tables for your full netwo
 
 #### Use of `repnodeTrim`
 ```
-repnodeTrimOut <- repnodeTrim(imgGenes = "imgGeneMetadata.txt", imgNeighbors = "imgNeighborMetadata.txt", imgGeneSeqs = "imgGeneSeqs.fa", imgNeighborSeqs = "imgNeighborSeqs.fa", geneName = "genE", efiFullMetadata = "efiMetadataFull.csv", efiFinalMetadata = "efiMetadataRepnodes95.csv")
+repnodeTrimOut <- repnodeTrim(imgGenes = "20210101_neighborTrim_genE_genes.txt", imgNeighbors = "20210101_neighborTrim_genE_neighbors.txt", imgGeneSeqs = "20210101_neighborTrim_genE_geneSeqs.fa", imgNeighborSeqs = "20210101_neighborTrim_genE_neighborSeqs.fa`", geneName = "genE", efiFullMetadata = "20210101_genE_efiMetadata_Full.csv", efiFinalMetadata = "20210101_genE_efiMetadata_Repnodes95.csv")
 ```
 #### Options
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Required.
