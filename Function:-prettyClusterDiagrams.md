@@ -4,6 +4,7 @@ This will make what are hopefully visually passable gene cluster diagrams, expor
 ```
 prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_geneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_neighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, annotateGenes = TRUE, standAlone = FALSE, markClusters = TRUE, autoColor = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", showScaffold = FALSE, alignToCore=TRUE, labelGenes = FALSE, subclusterDiagrams = TRUE)
 ```
+This is a reasonable default setting, but it's making a bunch of assumptions: that you are working with representative nodes, that you want to use a guide file to highlight specific genes, that you're running this after running the rest of the `prettyClusters` suite, that you want it to auto-color your genes using a specific palette, that you want your genes centered but not labeled, and that you want additional files that show each set of similar genome neighborhoods individually.
 #### Options
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Can also be the name of the equivalent object or object subset from the previous suite member. Required.
 - `imgNeighbors` Filename. IMG-formatted metadata file for neighboring genes. Can also be the name of the equivalent object or object subset from the previous suite member. Required.
