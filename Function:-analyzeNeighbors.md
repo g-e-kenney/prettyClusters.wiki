@@ -22,12 +22,14 @@ Note:  This is a good default starting point, but it's making several assumption
 - `alphaVal` Number. (0.0-1.0). Alpha value cutoff for use with [pvclust](https://github.com/shimo-lab/pvclust).  Defaults to 0.95.
 - `bootStrap` Number. Number of bootstrap rounds for use with [pvclust](https://github.com/shimo-lab/pvclust). Defaults to 10.
 #### Output
-- `20210101_neighborCatalog_genE_family-abundance.txt` File. Tab-delimited table with protein families over the 2.5 % abundance cutoff, and their actutal abundances.
+- `20210101_neighborCatalog_genE_familyList.txt` File. Tab-delimited table with protein families identified in the dataset.
+- `20210101_neighborCatalog_genE_familySummary.txt` File. Tab-delimited table with protein families over the 2.5 % abundance cutoff, their actutal abundances, and the family names.
 - `20210101_neighborHere_genE_neighborBinary.csv` File. CSV table with binary values representing assignment of protein families of interest to neighboring genes.
-- `20210101_neighborMatrix_genE_neighborMatrix.csv` File. CSV table containing a matrix of binary values representing the presence or absence of protein families in the neighborhoods of specific genes of interest.
+- `20210101_neighborMatrix_genE.csv` File. CSV table containing a matrix of binary values representing the presence or absence of protein families in the neighborhoods of specific genes of interest.
+- `20210101_neighborMatrix_genE.csv` File. CSV table containing a matrix of values representing the abundance of specific protein families in the neighborhoods of specific genes of interest. 
 - `20210101_neighborClusters_genE_clusterList` File. Text file listing clusters.
-- `20210101_neighborClusters_genE_clusterGeneMetadata.txt` File. Tab-delimited table of IMG metadata for genes of interest, with genome neighborhood cluster info added.
-- `20210101_neighborClusters_genE_clusterNeighborMetadata` File. Tab-delimited table of IMG metadata for neighbors of genes of interest, with genome neighborhood cluster info added.
+- `20210101_neighborClusters_genE_geneMetadata.txt` File. Tab-delimited table of IMG metadata for genes of interest, with genome neighborhood cluster info added.
+- `20210101_neighborClusters_genE_neighborMetadata` File. Tab-delimited table of IMG metadata for neighbors of genes of interest, with genome neighborhood cluster info added.
 - `20210101_neighborClusters_genE_heatmap.pdf` File. PDF of heatmap for hierarchically clustered genome neighborhoods and protein families, with cluster info.
 - `20210101_neighborClusters_genE_heatmap.png` File. PNG of heatmap for hierarchically clustered genome neighborhoods and protein families, with cluster info.
 - `20210101_neighborClusters_genE_heatmap.ps` File. PS of heatmap for hierarchically clustered genome neighborhoods and protein families, with cluster info.  (I've occasionally had some PDF export issues, so this is just a backup?  I dunno.)
