@@ -2,7 +2,7 @@
 This will make what are hopefully visually passable gene cluster diagrams, exported in vector and bitmap formats. Color schemes are  generated from chosen palettes.  Gene types to be highlighted are specified by the user, either manually or via auto-assignment based on membership in specific protein families (Pfam, TIGRfam, InterPro and IMG Term, along with hypothetical protein sets identified in `prepNeighbors`).  This is designed to be run with other components of this suite, and if it is, some additional options (such as sorting and labeling neighborhoods by neighborhood cluster) are available.  However, if not run in tandem with `prepNeighbors` and `analyzeNeighbors`, additional QC components will confirm that genes are co-localized to the same scaffold and so on.  Similarly, manual metadata editing (for cluster number and gene name) can be employed if desired. Note that visualization depends heavily on [gggenes](https://github.com/wilkox/gggenes), with default settings biased towards use cases that involve visualization of many gene clusters. 
 #### Use of `prettyClusterDiagrams`
 ```
-prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "repnodeGeneMetadata.txt", imgNeighborsFile = "repnodeNeighborMetadata.txt", annotationGuideFile = "geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, annotateGenes = TRUE, standAlone = FALSE, markClusters = TRUE, autoColor = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", showScaffold = FALSE, alignToCore=TRUE, labelGenes = FALSE, subclusterDiagrams = TRUE)
+prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_geneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_neighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, annotateGenes = TRUE, standAlone = FALSE, markClusters = TRUE, autoColor = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", showScaffold = FALSE, alignToCore=TRUE, labelGenes = FALSE, subclusterDiagrams = TRUE)
 ```
 #### Options
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Can also be the name of the equivalent object or object subset from the previous suite member. Required.
@@ -22,8 +22,10 @@ prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "repnodeGeneMet
 - `labelGenes` Boolean. Signals whether or not individual genes should be labeled in diagrams (not recommended for larger datasets!) Defaults to FALSE.
 - `subclusterDiagrams` Boolean. Signals whether or not additional sets of diagrams should be generated for each individual cluster. Defaults to FALSE.
 #### Output 
-- `20210101_prettyClusters_with-axes.png` File. PNG file for genome neighborhood diagrams, containing coordinates for each cluster.
-- `20210101_prettyClusters_with-axes.pdf` File. PDF file for genome neighborhood diagrams, containing coordinates for each cluster.
-- `20210101_prettyClusters_no-axes.png` File. PNG file for genome neighborhood diagrams, without coordinates for each cluster.
-- `20210101_prettyClusters_no-axes.pdf` File. PDF file for genome neighborhood diagrams, without coordinates for each cluster.
-- `20210101_prettyClusters_annotation.txt` File. Tab-delimited table of minimal IMG-derived metadata with added metadata from this function (BGC IDs, gene assignments, etc.) added.
+- `20210101_prettyClusters_genE_repnodes_with-axes.png` File. PNG file for genome neighborhood diagrams, containing coordinates for each cluster.
+- `20210101_prettyClusters_genE_repnodes_with-axes.pdf` File. PDF file for genome neighborhood diagrams, containing coordinates for each cluster.
+- `20210101_prettyClusters_genE_repnodes_no-axes.png` File. PNG file for genome neighborhood diagrams, without coordinates for each cluster.
+- `20210101_prettyClusters_genE_repnodes_no-axes.pdf` File. PDF file for genome neighborhood diagrams, without coordinates for each cluster.
+- `20210101_prettyClusters_genE_repnodes_no-axes.pdf` File. PDF file for genome neighborhood diagrams, without coordinates for each cluster.
+- `20210101_prettyClusters_genE_repnodes_cluster_n.pdf` File. PDF files for genome neighborhood diagrams, for all n clusters, without coordinates for each cluster.  Generated only if subclusterDiagrams is TRUE.
+- `20210101_prettyClusters_genE_repnodes_annotation.txt` File. Tab-delimited table of minimal IMG-derived metadata with added metadata from this function (BGC IDs, gene assignments, etc.) added.
