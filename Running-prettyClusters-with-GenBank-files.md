@@ -2,35 +2,49 @@
 ...sorta?  Getting relatively standard GenBank files that have halfway-functional annotations can be challenging, and a surprising number of sources and programs yield malformed GenBank files that will break some of the tools used here.  I've got a [rough guide](https://github.com/g-e-kenney/prettyClusters/wiki/Preparing-data-from-non-IMG-sources-for-prettyClusters) on some of the steps that might be necessary to get usable GenBank files, depending on the source (unannotated MAGs or WGS datasets, .  Once you're armed with some relatively well-formed GenBank files, though, `gbToIMG` and `incorpIprScan` are functions that can replace `generateNeighbors` as the entry point into the `prettyClusters` tool set.
 
 ### Preparing for gb2IMG
-You'll need a list of locus tags for your genes of interest.  If you don't have this, you can re-generate it by making all your .gb files into one ginormous multi-GenBank file, extracting the amino acid sequences (if you don't have the amino acid fasta files already), blasting against them, and extracting the list of locus tags from the blast results.  Making the multi-GenBank file in a terminal window is straightforward:
+You'll need a list of locus tags for your genes of interest.  If you don't have this, you can re-generate it by making all your .gb files into one ginormous multi-GenBank file, extracting the amino acid sequences (if you don't have the amino acid fasta files already), blasting against them, and extracting the list of locus tags from the blast results.  Making the multi-GenBank file in a terminal window is straightforward.  You'll make a little script called `gb2faa.py`: 
 ```
-%    cat *.gb > combo.gb
-```
-You can then run a little python script to extract all the amino acid sequences into one big .fa file.  (Note: change the python install location if appropriate).  
-```
-##!/opt/local/bin/python  
+##!/opt/local/bin/python                                                                                                                                                            
+
+# Modified from: https://github.com/fhsantanna/bioinfo_scripts/blob/master/gbk2faa.py                                                                                               
+# Usage: python gb2faa.py <input> <output>                                                                                                                                          
+
+# things to import                                                                                                                                                                  
+import sys
 from Bio import SeqIO
-# files
-gbk_filename = "combo.gb"
-faa_filename = "combo.fa"
+from Bio import GenBank
+
+# files                                                                                                                                                                             
+gbk_filename = sys.argv[1]
+faa_filename = sys.argv[2]
 input_handle  = open(gbk_filename, "r")
 output_handle = open(faa_filename, "w")
-# actual thing
+
+# actual thing                                                                                                                                                                      
 for seq_record in SeqIO.parse(input_handle, "genbank") :
     print("Dealing with GenBank record %s" % seq_record.id)
     for seq_feature in seq_record.features :
-        if seq_feature.type=="CDS" :
-            assert len(seq_feature.qualifiers['translation'])==1
-            output_handle.write(">%s from %s\n%s\n" % (
+        try: # Without "try", it crashes when it finds a CDS without translation (pseudogene).                                                                                      
+            if seq_feature.type=="CDS" :
+                assert len(seq_feature.qualifiers['translation'])==1
+                output_handle.write(">%s\n%s\n" % (
                    seq_feature.qualifiers['locus_tag'][0],
-                   seq_record.name,
+                   # seq_record.name, if we wanted to include this, ">%s from %s\n%s\n" % (                                                                                         
                    seq_feature.qualifiers['translation'][0]))
+                pass
+        except:
+            continue
 output_handle.close()
 input_handle.close()
 ```
-Run at the command line:
+You can get a list of .gb files in that directory and run the .faa generation script by running things on the command line as follows:
 ```
-%    python gbk2faa.py
+%    ls *.gb > gb-list.txt
+%    while read -r line; do newname=${line##*/}; newbase=${newname%.gb}; outname=${newbase}.faa; python gb2faa.py ${newname} ${outname}; done < ${inputDir}/gb-list-redux.txt; 
+```
+You can add one last step to glom all the amino acid seqs into one big file for one big BLAST database
+```
+%    cat *.faa > combo.fa
 ```
 You'll need to blast for your proteins of interest, starting with a .fa-formatted input sequence (here `PROTEIN.fa`.)  Depending on your protein family, you can tweak the blast parameters as needed (e.g. percent identity cutoffs.)
 ```
