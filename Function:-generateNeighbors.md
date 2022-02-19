@@ -3,8 +3,9 @@ This tool takes advantage of the fully numeric and contiguous nature of gene_oid
 #### Use of `generateNeighbors`
 ```
 generateNeighborsOut <- generateNeighbors(imgGenes = "20210101_img_genE.xls", imgGeneSeqs = "20210101_img_genE.fa", neighborNumber = 10, includeGene = TRUE, geneName = "genE") 
-This is a good default setting, but depending on what sort of gene clusters you are looking at, you might want to make the neighborNumber larger or smaller.
 ```
+This is a good default setting, but depending on what sort of gene clusters you are looking at, you might want to make the neighborNumber larger or smaller.
+
 #### Options
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest (has an .xls suffix as downloaded, but is actually a tab-delimited textfile). Required.
 - `imgGeneSeqs` Filename. Fasta-formatted sequence file for genes of interest. Required.
