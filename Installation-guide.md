@@ -16,17 +16,17 @@ NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStud
 ```
 %   ln -s /usr/local/gfortran /opt/R/arm64
 ```
-You may also want to add the following to `~/.R/Makevars`:
+You may also want to add the following to `~/.R/Makevars` (if this is in fact where your gfortran is installed):
 ```
 FC = /usr/local/gfortran/bin/gfortran
 F77 = /usr/local/gfortran/bin/gfortran
 FLIBS = -L/usr/local/gfortran/lib -lgfortran -lm
 ```
-During package installation in R, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below), or simply copying the files into that directory:
+During package installation in R, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
 ```
 %   brew install xz
-%   ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
-%   ln -s /opt/local/homebrew/Cellar/xz/5.2.5/include/lzma /opt/R/arm64/include/lzma
+%   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
+%   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma /opt/R/arm64/include/lzma
 ```
 Note that these hacks may break when, say, you update `gfortran` or `xz` or R/RStudio - hopefully as R for M1 computers matures, we'll get actual solutions.
 
