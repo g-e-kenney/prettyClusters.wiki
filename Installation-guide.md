@@ -33,7 +33,7 @@ Note that these hacks may break when, say, you update `gfortran` or `xz` or R/RS
 #### Installing R packages
 Most R packages used in `prettyClusters` are available as precompiled packages on [CRAN](https://cran.r-project.org/); a few are found in other repositories or need to be compiled from source, which is why I suggested installing `gfortran` and XCode and/or rtools.  Note that most of the core tidyverse packages - dplyr, ggplot2, stringr, tibble, tidyr - get used at some point, so I'd suggest installing it all.  
 ```
-install.packages(c("data.table", "devtools", "gggenes", "ggraph", "ggtext", "igraph", "magrittr", "pheatmap", "pvclust", "rlang", "scales", "seqinr", "tidygraph", "tidyverse", "utils", "viridis"))
+install.packages(c("data.table", "devtools", "gggenes", "ggraph", "ggtext", "igraph", "influenceR", "magrittr", "pheatmap", "pvclust", "rlang", "scales", "seqinr", "tidygraph", "tidyverse", "utils", "viridis"))
 ```
 Listing the palette-focused packages separately, yes, there are too many options. If you don't install all of them, viridis will be the default color package.
 ```
