@@ -3,7 +3,7 @@
 
 ### R 
 #### Installing R and RStudio
-If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  
+If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of May 2022, the current version of R is 4.2.
 
 If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  
 
@@ -12,7 +12,7 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 %   xcode-select --install
 ```
 
-NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I do not have an M1 computer and can neither verify the problems myself nor validate possible solutions. However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gcc` via brew or macports):
+NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I do not have an M1 computer and I can neither verify the problems myself nor validate possible solutions, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gcc` via brew or macports):
 ```
 %   ln -s /usr/local/gfortran /opt/R/arm64
 ```
@@ -39,16 +39,16 @@ Listing the palette-focused packages separately, yes, there are too many options
 ```
 install.packages(c("fishualize", "ghibli", "lisa", "nord", "rtist", "scico", "wesanderson"))
 ```
-Some packages are instead found on the biology-focused Bioconductor.  To ensure that the latter can be installed, make sure you've installed BiocManager first:
+Some packages are instead found on the biology-focused Bioconductor.  To ensure that the latter can be installed, make sure you've installed BiocManager first (you can check on the current version available and its compatibility with your installed version of R [here](https://www.bioconductor.org/install/).):
 ```
 # installing BiocManager
 if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
-BiocManager::install(version = "3.12")
+BiocManager::install(version = "3.15")
 # installing the two non-CRAN packages
 BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
 ```
-Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'll have to install it here (this is why I included `devtools` in the package list):
+Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'll have to install it here (this is why I included `devtools` in the package list).  Note: it's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!:
 ```
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
