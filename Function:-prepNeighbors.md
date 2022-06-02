@@ -6,9 +6,9 @@ This tool identifies sets of hypothetical proteins that are overrepresented in t
 This tool identifies genomic neighborhoods where contig ends result in small neighborhoods.  Since truncated neighborhoods can mis-weight genome neighborhood clustering, they can optionally be removed from further analyses.  Additionally, ostensible neighbors that aren't actually on the same scaffold as the gene of interest are removed.
 #### Use of `prepNeighbors`
 ```
-prepNeighborsOut <- prepNeighbors(imgGenes = "20210101_img_genE.xls", imgNeighbors = "20210101_img_genE_neighbors.xls", geneSeqs = "20210101_generateNeighbors_genE.fa", neighborSeqs = "20210101_img_genE_neighbors.fa", neighborsContext = "20210101_generateNeighbors_genE_context.txt", geneName = "genE", neighborNumber = 10, sysTerm = "nix", efiRepnodes = FALSE, neighborThreshold = 0.025, hypoAnalysis = TRUE, clustMethod = "tidygraph", numThreads = 7, pidCutoff = 35, trimShortClusters = TRUE) 
+prepNeighborsOut <- prepNeighbors(imgGenes = "20210101_img_genE.xls", imgNeighbors = "20210101_img_genE_neighbors.xls", geneSeqs = "20210101_generateNeighbors_genE.fa", neighborSeqs = "20210101_img_genE_neighbors.fa", neighborsContext = "20210101_generateNeighbors_genE_context.txt", geneName = "genE", neighborNumber = 10, sysTerm = "nix", efiRepnodes = FALSE, neighborThreshold = 0.025, hypoAnalysis = TRUE, clustMethod = "tidygraph", numThreads = 7, pidCutoff = 35, trimShortClusters = TRUE, pepScreen=TRUE, alnClust=TRUE) 
 ```
-This is a good initial setting, but several assumptions are being made:  that you're running on MacOS or a Unix system, that you want to identify hypothetical protein families (and use tidygraph to do so), and that you want to get rid of gene clusters that are on truncated contigs (i.e. the number of genes between your gene of interest and the contig end is less than your chosen neighborhood size.)
+This is a good initial setting, but several assumptions are being made:  that you're running on MacOS or a Unix system, that you want to identify hypothetical protein families (and use tidygraph to do so) as well as peptide families, that you want multiple sequence alignments for all identified families, and that you want to get rid of gene clusters that are on truncated contigs (i.e. the number of genes between your gene of interest and the contig end is less than your chosen neighborhood size.)  More settings are available and can be tweaked
 #### Options
 - `imgGenes` Filename. IMG-formated metadata file for genes of interest. Required.
 - `imgNeighbors` Filename. IMG-formated metadata file for neighbors of genes of interest. Required.
@@ -27,6 +27,9 @@ This is a good initial setting, but several assumptions are being made:  that yo
 - `bootStrap` Number. Bootstrap number for pvClust.  Can be fairly computationally intensive: 100 is a good starting point for small datasets (e.g. 100 genes of interest, 5 genes on either size), and 10 for larger (500 genes of interest or more, 10+ genes in either direction.)  Defaults to 10.
 - `pidCutoff` Number. (0-100). %ID cutoff to be used for edge generation when analyzing hypothetical proteins. Defaults to 35 (35% ID).
 - `trimShortClusters` Boolean. Signals whether or not to remove gene clusters where a truncated contig interrupts the cluter and a sub-sized cluster remains. (Recommended when running further analyses and not just generating cluster diagrams.)  Defaults to TRUE.
+- `pepScreen` Boolean. Specifies whether or not to look for families of peptides (<150 aa, annotated or not.)  Defaults to FALSE.
+- `alnClust` Boolean. Specifies whether or not to make MAFFT multiple sequence alignments for hypothetical protein or peptide families.  Defaults to FALSE.
+- `hmmClust` Boolean. NOT IMPLEMENTED YET. Specifies whether or not to make an HMM for protein or peptide families using a randomly selected subset of sequences.  Defaults to FALSE.
 #### Output
 - `20210101_neighborHypothetical_genE_hypoSeqs.fa` File. FASTA file containing amino acid sequences of all putative hypothetical proteins
 - `20210101_neighborHypothetical_genE_blastFile.txt` File. All-by-all BLAST results for hypothetical sequences in a tab-delimited format
