@@ -7,6 +7,7 @@ This is a comma-delimited .csv file that guides the annotation and coloring for 
 geneSymbol,Fusion,Requirement,RequireNone,Pfam,Tigrfam,Hypofam,IMG.Term,InterPro,Color
 genE,no,any,no,,,,,,
 ABC,no,any,no,pfam00005,,,,,
+NRPS,no,any,no,pfam13193 pfam00550 pfam00668,TIGR01733,,,,
 ```
 - `geneSymbol` the name that a given annotated gene will have in the legend. string.
 - `Fusion` is this type of gene fusion of two sometimes-independent domains that you will be highlighting separately (this will prevent this sort of gene from getting semi-arbitrarily colored with one family or the other)? yes/no, default no.
