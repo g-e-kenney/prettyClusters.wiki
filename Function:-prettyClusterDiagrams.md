@@ -9,7 +9,7 @@ genE,no,any,no,,,,,,
 ABC,no,any,no,pfam00005,,,,,
 NRPS,no,any,no,pfam13193 pfam00550 pfam00668,TIGR01733,,,,
 ```
-- `geneSymbol` the name that a given annotated gene will have in the legend. string.
+- `geneSymbol` the name that a given annotated gene will have in the legend and in the annotation statistics at the bottom of the page. string.
 - `Fusion` is this type of gene fusion of two sometimes-independent domains that you will be highlighting separately (this will prevent this sort of gene from getting semi-arbitrarily colored with one family or the other)? yes/no, default no.
 - `Requirement` does this gene get annotated if it hits _any_ of the gene families you provide, or does it have to match _all_? any/all, default any.
 - `RequireNone` is the absence of annotation meaningful (i.e. if you have provided no TIGRfam, does this gene only get annotated if it has no TIGRfam)? yes/no, default no.
