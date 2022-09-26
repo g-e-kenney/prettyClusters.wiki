@@ -1,5 +1,30 @@
 ### `prettyClusterDiagrams`
 This will make what are hopefully visually passable gene cluster diagrams, exported in vector and bitmap formats. Color schemes are  generated from chosen palettes.  Gene types to be highlighted are specified by the user, either manually or via auto-assignment based on membership in specific protein families (Pfam, TIGRfam, InterPro and IMG Term, along with hypothetical protein sets identified in `prepNeighbors`).  This is designed to be run with other components of this suite, and if it is, some additional options (such as sorting and labeling neighborhoods by neighborhood cluster) are available.  However, if not run in tandem with `prepNeighbors` and `analyzeNeighbors`, additional QC components will confirm that genes are co-localized to the same scaffold and so on.  Similarly, manual metadata editing (for cluster number and gene name) can be employed if desired. Note that visualization depends heavily on [gggenes](https://github.com/wilkox/gggenes), with default settings biased towards use cases that involve visualization of many gene clusters. 
+
+#### The annotation guide file
+This is a comma-delimited .csv file that guides the annotation and coloring for genes in gene cluster diagrams.  It'll look like this, with one line per annotation instruction.  As with many text files, you may need to add a blank line at the end if you're exporting from Excel.
+```
+geneSymbol,Fusion,Requirement,RequireNone,Pfam,Tigrfam,Hypofam,IMG.Term,InterPro,Color
+genE,no,any,no,,,,,,
+ABC,no,any,no,pfam00005,,,,,
+```
+- `geneSymbol` the name that a given annotated gene will have in the legend. string.
+- `Fusion` is this type of gene fusion of two sometimes-independent domains that you will be highlighting separately (this will prevent this sort of gene from getting semi-arbitrarily colored with one family or the other)? yes/no, default no.
+- `Requirement` does this gene get annotated if it hits _any_ of the gene families you provide, or does it have to match _all_? any/all, default any.
+- `RequireNone` is the absence of annotation meaningful (i.e. if you have provided no TIGRfam, does this gene only get annotated if it has no TIGRfam)? yes/no, default no.
+- `Pfam` Pfam protein families that trigger annotation, separated by spaces. strings, default empty.
+- `Tigrfam` TIGRfam protein families that trigger annotation, separated by spaces. strings, default empty.
+- `Hypofam` Hypofam protein families that trigger annotation, separated by spaces. strings, default empty.
+- `IMG.Term` IMG protein families that trigger annotation, separated by spaces. strings, default empty.
+- `InterPro` InterPro protein families that trigger annotation, separated by spaces. strings, default empty.
+- `Color` RGB color, necessary only if you run with autoColor set to FALSE. strings, default empty.
+
+You can provide very vague classes of annotation (such as a wide range of Pfams that can get annotated as a mobile genetic element or a transporter or a regulator), or very narrow classes of annotation (must explicitly belong to a specific set of protein families, must not belong to a specific subfamily.)  
+
+Note: Your gene family of interest *must* be on this list, using the name that you provide in the prettyClusterDiagrams command (e.g. "genE" in this example), but you do _not_ have to specify membership in any protein families for it to get annotaed (it will get annotated based on the list of initial genes of interest).  Adding annotation criteria is actually not recommended (this annotation is also used to center gene clusters for display, and so if your genes of interest are part of a family that occurs multiple times in a gene cluster, that gets messed up.)
+
+Also note that if you are manually specifying colors, the format should be [hex-coded RGB](https://htmlcolorcodes.com) (it should look like `#FFFFFF`), and you do not need to specify coloring for annotated proteins not on your list (those will automatically get flagged as "other" and colored grey `#DEDEDE`) or hypothetical proteins (those will automatically get flagged as "hypothetical" and colored white `#FFFFFF`).
+
 #### Use of `prettyClusterDiagrams`
 ```
 prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_geneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_neighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, annotateGenes = TRUE, standAlone = FALSE, markClusters = TRUE, autoColor = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", showScaffold = FALSE, alignToCore=TRUE, labelGenes = FALSE, subclusterDiagrams = TRUE)
