@@ -6,6 +6,7 @@ Because there weren't any tools that did quite what I needed them to do:
 - Handle hypothetical and predicted proteins helpfully (i.e. by identifying new groups of hypothetical proteins that frequently appear in the genomic neighborhoods of interest).
 - Integrate into workflows using sequence similarity networks generated via the [EFI-EST toolset](https://efi.igb.illinois.edu/efi-est/).
 - Interrogate similarity of genomic neighborhoods without relying on the sequence similarity of genes of interest - I did not want to have to make the assumption that sequence similarity and gene cluster similarity necessarily track, since that's not always a sound assumption.
+- Interrogate genomic neighborhoods without relying on antiSMASH predictions or similarity to known genome neighborhoods - a point of distinction between this tool and [BiG-SCAPE](https://github.com/medema-group/BiG-SCAPE). 
 
 ## The `prettyClusters` toolset
 The wiki entries contain a more detailed description of the use of specific functions.
