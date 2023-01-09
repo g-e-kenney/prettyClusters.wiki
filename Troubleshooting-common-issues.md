@@ -23,3 +23,20 @@ Viewport has zero dimension(s)
 ```
 
 The most common cause:  `ggplot2` (which is one of the underlying packages responsible for making the gene cluster diagrams) gets weird about running in RStudio sometimes.  Specifically, _even when you aren't trying to visualize things in the Plot tab_, it cares about the available dimensions of the Plot tab when making images.  In this error, it's freaking out about the Plot tab size being too small.  Literally make it big (shrink the environment/console/source panels to be as tiny as possible and maximize the window.)  Yes, this is dumb.  Yes, it will probably fix this error.  
+
+## Unable to find an inherited method for function 'ranges' during `gbToIMG`
+Detailed error:
+```
+Error in (function (classes, fdef, mtable)  : 
+  unable to find an inherited method for function ‘ranges’ for signature ‘"NULL"’
+```
+
+I've seen this when "source" in the .gb file is unusual (e.g. includes < or > signs).  Try replacing it with `N..NNNN`?
+
+## Error in switch(seqtype ...) during `gbToIMG`
+Detailed error:
+```
+Error in switch(seqtype, bp = DNAString(chars), aa = AAString(chars),  : 
+  EXPR must be a length 1 vector
+```
+I've seen this when the name of the locus does not match the accession; does not alway cause crashes, but if it does, try changing the name of the locus (in the first line of the .gb file, not locus_tags) to match the accession.
