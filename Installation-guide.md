@@ -52,6 +52,7 @@ Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'l
 ```
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
+RStudio caveat: if it doesn't seem to be correctly using a newer version, try just opening a new project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a packaged is removed and reinstalled.
 
 ### blast, mafft, and hmmer
 In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for, either via R commands as below, or via editing your .Renviron file:
