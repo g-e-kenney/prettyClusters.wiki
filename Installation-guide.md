@@ -44,7 +44,7 @@ Some packages are instead found on the biology-focused Bioconductor.  To ensure 
 # installing BiocManager
 if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
-BiocManager::install(version = "3.15")
+BiocManager::install(version = "3.17")
 # installing the two non-CRAN packages
 BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
 ```
@@ -79,6 +79,7 @@ Or if you prefer [macports](https://www.macports.org/):
 %   sudo port install mafft
 %   sudo port install hmmer
 ``` 
+NOTE: if you are on an M1 or M2 macOS system, for hmmer, you will currently want to follow [these instructions](https://github.com/EddyRivasLab/hmmer#to-download-and-build-the-current-source-code-release) with [these modifications](https://github.com/EddyRivasLab/hmmer/issues/283#issuecomment-1369792267) to the ./configure & make & make install process.
 
 #### wsl (Ubuntu on Windows)
 Ubuntu apt-based package instructions below; if you use something else, you probably can extrapolate accordingly.
