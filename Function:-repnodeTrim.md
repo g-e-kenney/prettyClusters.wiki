@@ -7,8 +7,8 @@ Before using, you'll need to export the node metadata tables for your full netwo
 ```
 repnodeTrimOut <- repnodeTrim(imgGenes = "20210101_neighborTrim_genE_genes.txt", imgNeighbors = "20210101_neighborTrim_genE_neighbors.txt", imgGeneSeqs = "20210101_neighborTrim_genE_geneSeqs.fa", imgNeighborSeqs = "20210101_neighborTrim_genE_neighborSeqs.fa`", geneName = "genE", efiFullMetadata = "20210101_genE_efiMetadata_Full.csv", efiFinalMetadata = "20210101_genE_efiMetadata_Repnodes95.csv")
 ```
-Note that if you use this, you'll want to specify whether downstream analyses use repnodes or not!  Also, even when working with the full dataset, you'll want to use the metadata from this file, since you'll be able to map it back onto your SSNs.  
-#### Options
+Note that if you use this, you'll want to specify whether downstream analyses use repnodes or not (this is an option in all functions)!  Also, even when working with the full dataset, you'll want to use the metadata from this file, since you'll be able to map it back onto your SSNs.  
+#### Required input
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Required.
 - `imgNeighbors` Filename. IMG-formatted metadata file for neighbors of genes of interest. Required.
 - `geneSeqs` Filename. FASTA-formatted sequence file for genes of interest. Required.
