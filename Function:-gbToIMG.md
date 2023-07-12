@@ -1,16 +1,18 @@
 ### `gbToIMG`
 This accessory function replaces `generateNeighbors`, taking a list of genes of interest and a directory of GenBank files and making fake IMG-formatted metadata files for them, with the goal of making non-IMG files more compatible with the rest of this toolset.  (This includes the generation of faux IMG-style gene_oids.)  Files from the ENA (note: must be converted from EMBL to GenBank) or the NCBI databases often contain less information on the annotation sources used to assign genes, so expectations should be tempered accordingly, and the same goes for some common annotation tools such as RAST.  Supplementing the annotation with the `incorpIprScan` accessory tool is recommended if you have access to a local or cluster-based InterProScan install.  Note that antiSmash-annotated .gb files contain a great deal more information than standard GenBank files, but they differ too much from standard .gb files to be parsed by this tool.  Relies on the [genbankr](https://bioconductor.org/packages/release/bioc/html/genbankr.html) and [GenomicRanges](https://bioconductor.org/packages/release/bioc/html/GenomicRanges.html) packages heavily.  
 #### Use of `gbToIMG`
+A basic run:
 ```
-gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "20210101_genE_goiList.txt", neighborNum=10, geneName="genE", removeDupes=TRUE)
-This is a fine default, but make sure you adjust your neighborhood size as desired.  I'm not using some of the fancier options here, like specifying starting IDs.
+gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "20210101_genE_goiList.txt", neighborNum=10, geneName="genE")
 ```
-#### Options
-- `dataFolder` Folder path. For folder containing all .gb/.gbk files to be analyzed. Required.
-- `goiListInput` Filename. For a text file containing a list of genes of interest by the names they are likely to be identified by in their GenBank files (probably locus_tag). Names are provided on single lines, with a header.  Required. 
-- `neighborNum` Integer. Number of neighbors to be provided for each gene of interest. Required. 
-- `geneName` Character string. Name of gene family of interest (purely for file naming). Required. 
-- `removeDupes` Boolean.  Removes duplicated entries (probably an OK default, unless you have copies of genomes with different annotations that you want evaluated independently.  Required.
+This is a fine default, but make sure you adjust your neighborhood size as desired.  I'm not using some of the fancier options here, like specifying starting IDs for the genome, gene, or scaffold (which you might want to do if you plan to combine datasets from separate `gbToIMG` runs.)
+#### Required inputs
+- `dataFolder` Folder path. For folder containing all .gb/.gbk files to be analyzed. 
+- `goiListInput` Filename. For a text file containing a list of genes of interest by the names they are likely to be identified by in their GenBank files (probably locus_tag). Names are provided on single lines, with a header.   
+- `geneName` Character string. Name of gene family of interest (purely for file naming). 
+#### Advanced options
+- `neighborNum` Integer. Number of neighbors to be provided for each gene of interest. Defaults to 10. 
+- `removeDupes` Boolean.  Removes duplicated entries (probably an OK default, unless you have copies of genomes with different annotations that you want evaluated independently.  Defaults to TRUE.
 - `scaffoldGenBase` Integer. Initial value for generating IMG-style faux scaffold IDs (new IDs are generated for each run currently). Defaults to 30000000000.   
 - `genomeGenBase` Integer. Initial value for generating IMG-style faux genome IDs (new IDs are generated for each run currently). Defaults to 40000000000.    
 - `includeIPR` Boolean.  Specifies whether or not InterPro family information (if any) should be extracted.  Defaults to FALSE since it's not yet an IMG default.
