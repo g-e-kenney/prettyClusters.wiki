@@ -27,34 +27,42 @@ Note: Your gene family of interest *must* be on this list, using the name that y
 Also note that if you are manually specifying colors, the format should be [hex-coded RGB](https://htmlcolorcodes.com) (it should look like `#FFFFFF`), and you do not need to specify coloring for annotated proteins not on your list (those will automatically get flagged as "other" and colored grey `#DEDEDE`) or hypothetical proteins (those will automatically get flagged as "hypothetical" and colored white `#FFFFFF`).
 
 #### Use of `prettyClusterDiagrams`
+A simple run (not *quite* the simplest, since it still requires the user to specify gene family rules in the `annotationGuideFile`.)  Makes some default assumptions - for example, that the data have been through `analyzeNeighbors.`
 ```
-prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_geneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_neighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, annotateGenes = TRUE, standAlone = FALSE, markClusters = TRUE, autoColor = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", showScaffold = FALSE, alignToCore=TRUE, labelGenes = FALSE, subclusterDiagrams = TRUE)
+prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_geneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_neighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", neighborNumber = 10)
 ```
-This is a reasonable default setting, but it's making a bunch of assumptions: that you are working with representative nodes, that you want to use a guide file to highlight specific genes, that you're running this after running the rest of the `prettyClusters` suite, that you want it to auto-color your genes using a specific palette, that you want your genes centered but not labeled, that you don't want independent scale bars for each gene cluster, and that you want additional files that show each set of similar genome neighborhoods individually.
-#### Options
+A slightly fancier run: here we're specifying EFI repnodes (for record keeping), highlighting gene cluster subfamilies, specifying a palette, and adding additional diagrams for each gene cluster subfamily.
+```
+prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_repnodeGeneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_repnodeNeighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, markClusters = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", subclusterDiagrams = TRUE)
+```
+As usual, there are additional fancier options that let you do things like label genes, make diagrams from datasets that haven't been through `analyzeNeighbors`, manually specify gene colors, etc.
+#### Required input.
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Can also be the name of the equivalent object or object subset from the previous suite member. Required.
 - `imgNeighbors` Filename. IMG-formatted metadata file for neighboring genes. Can also be the name of the equivalent object or object subset from the previous suite member. Required.
 - `annotationGuideFile` Filename. Comma-delimited text file that provides key for annotation. Columns: geneSymbol (genE, annotation gene name to be assigned), fusion (yes/no, is this a fused version of other genes in the list), Requirement (all/any, which families must match to assign annotation - all/any), Pfam (pfam00001, with additional families separated by spaces), Tigrfam (TIGR00001, additional families separated by spaces), Hypofam (hypofam1, ditto), IMG.Term (0001, ditto), InterPro (IPR000001, ditto), Color (#000000, if manual color assignment is required, otherwise leave empty).  Required.
 - `geneName` Text. The name of your gene family of interest - used for filenames and figure labels. Required.
-- `efiRepnodes`	Boolean. Signals when you are working with a repnode subset - just for labeling filenames. Defaults to FALSE.
 - `neighborNumber` Integer. The number of neighboring genes that will be shown on either side. Required.
-- `annotateGenes` Boolean. Uses existing annotation and user-provided family-based rules assign color to genes in diagrams. If true, will require the `geneFormat` file.  Recommended so that you don't end up with a million different colors for spuriously annotated genes, unless you already have manually curated annotation.  (Currently somewhat slow, though.)  Defaults to TRUE.
+#### Advanced options
+- `efiRepnodes`	Boolean. Signals when you are working with a repnode subset - just for labeling filenames. Defaults to FALSE.
+##### Layout
 - `standAlone` Boolean. If true, the assumption is that the data file did not go through some or all of the rest of the pipeline, and that QC steps from `analyzeNeighbors` should be performed. Defaults to FALSE.
-- `markClusters` Boolean. Signals whether or not cluster labels should be included in the diagram. Note that this assumes you've run `analyzeNeighbors` and have a clustNum and a clustOrd column in the neighbor metadata file.  You can alternately manually add clustNum values to the input neighbor metadata file. Defaults to FALSE.
-- `autoColor` Boolean. Signals whether or not to use a user-provided palette of colors for genes (in `geneFormat`) or whether to auto-generate one. Defaults to TRUE.
-- `colorType` Text. Identifies what color library (nord, etc.) to use.  Options include [fishualize](https://github.com/nschiett/fishualize), [ghibli](https://github.com/ewenme/ghibli), [lisa](https://github.com/tyluRp/lisa), [nord](https://github.com/cran/nord), [rtist](https://github.com/tomasokal/rtist), [scico](https://github.com/thomasp85/scico), [viridis](https://github.com/sjmgarnier/viridis), and [wesanderson](https://github.com/karthik/wesanderson) because finding color sets that work well for a given gene number and layout can be hard, and I'd rather like this to be able to live up to its name. Defaults to "viridis", since that's probably most widespread.
-- `paletteInput` Text. Identify what palette within that color library to choose (e.g. aurora within nord). Defaults to "plasma".
+- `markClusters` Boolean. Signals whether or not cluster labels should be included in the diagram. Note that this assumes you've run `analyzeNeighbors` and have a clustNum and a clustOrd column in the neighbor metadata file.  You *can* manually add clustNum values to the input neighbor metadata file. Defaults to FALSE.
 - `showScaffold` Boolean. Signals whether or not to include the scaffold ID in labels.  Not recommended as a default since it makes the labels really long. Defaults to FALSE.
 - `alignToCore`	Boolean. Signals whether or not to center the gene family of interest in the figure. (Generally recommended). Defaults to TRUE.
 - `labelGenes` Boolean. Signals whether or not individual genes should be labeled in diagrams (not recommended for larger datasets!) Defaults to FALSE.
-- `subclusterDiagrams` Boolean. Signals whether or not additional sets of diagrams should be generated for each individual cluster. Defaults to FALSE.
-- `everyScale`	Boolean. Signals whether to have a scale bar for every gene cluster. Defaults to FALSE.
+- `everyScale`	Boolean. Signals whether to have a scale bar for every gene cluster (very busy in big figures). Defaults to FALSE.
 - `makeScale`	Boolean. Signals whether to make a 1 kb-delineated scale bar for the full set of clusters. Defaults to TRUE.
+- `subclusterDiagrams` Boolean. Signals whether or not additional sets of diagrams should be generated for each individual subfamily of genome neighborhoods - useful for big datasets. Defaults to FALSE.
+##### Gene coloring
+- `annotateGenes` Boolean. Uses existing annotation and user-provided family-based rules to figure out what genes to color in diagrams. If true, will require the `geneFormat` file.  Highly recommended so that you don't end up with a million different colors for spuriously annotated genes.  (Currently somewhat slow, though.)  Defaults to TRUE.
+- `autoColor` Boolean. Signals whether to auto-color genes based on a palette (the default), or to opt for a user-provided palette of colors for genes (in `geneFormat` - good if you are updating a figure.) Defaults to TRUE.
+- `colorType` Text. Identifies what color library (nord, etc.) to use.  Options include [fishualize](https://github.com/nschiett/fishualize), [ghibli](https://github.com/ewenme/ghibli), [lisa](https://github.com/tyluRp/lisa), [nord](https://github.com/cran/nord), [rtist](https://github.com/tomasokal/rtist), [scico](https://github.com/thomasp85/scico), [viridis](https://github.com/sjmgarnier/viridis), and [wesanderson](https://github.com/karthik/wesanderson) because finding color sets that work well for a given gene number and layout can be hard, and I'd rather like this to be able to live up to its name. Defaults to "viridis", since that's probably most widespread.
+- `paletteInput` Text. Identify what palette within that color library to choose (e.g. aurora within nord). Defaults to "plasma".
 #### Output 
 - `20210101_prettyClusters_genE_repnodes_with-axes.png` File. PNG file for genome neighborhood diagrams, containing coordinates for each cluster.
 - `20210101_prettyClusters_genE_repnodes_with-axes.pdf` File. PDF file for genome neighborhood diagrams, containing coordinates for each cluster.
 - `20210101_prettyClusters_genE_repnodes_no-axes.png` File. PNG file for genome neighborhood diagrams, without coordinates for each cluster.
 - `20210101_prettyClusters_genE_repnodes_no-axes.pdf` File. PDF file for genome neighborhood diagrams, without coordinates for each cluster.
 - `20210101_prettyClusters_genE_repnodes_no-axes.pdf` File. PDF file for genome neighborhood diagrams, without coordinates for each cluster.
-- `20210101_prettyClusters_genE_repnodes_cluster_n.pdf` File. PDF files for genome neighborhood diagrams, for all n clusters, without coordinates for each cluster.  Generated only if subclusterDiagrams is TRUE.
 - `20210101_prettyClusters_genE_repnodes_annotation.txt` File. Tab-delimited table of minimal IMG-derived metadata with added metadata from this function (BGC IDs, gene assignments, etc.) added.
+- `20210101_prettyClusters_genE_repnodes_cluster_n.pdf` File. PDF files for genome neighborhood diagrams, for all n clusters, without coordinates for each cluster.  Generated only if subclusterDiagrams is TRUE.
