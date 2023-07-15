@@ -1,9 +1,24 @@
 ## making sure that you have everything needed to run `prettyClusters`
 `prettyClusters` is primarily R-based, but it draws on some outside tools.  Getting everything installed before you start is probably a good idea.
 
+### A hardware note
+Some tools allow you to specify the number of threads on your CPU are getting used.  
+On macOS, you can use a sysctl command to get this informatl - the "hw.logicalcpu" value is your number of threads.
+```
+%      sysctl hw.physicalcpu hw.logicalcpu
+hw.physicalcpu: 8
+hw.logicalcpu: 16
+```
+On Windows, going to Task Manager > performance > CPU will give you the number of logical processors, i.e. threads
+On Linux, try nproc.
+```
+%      nproc --all
+16
+```
+
 ### R 
 #### Installing R and RStudio
-If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of May 2022, the current version of R is 4.2.
+If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of July 2023, the current version of R is 4.3.1.
 
 If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  
 
@@ -12,7 +27,7 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 %   xcode-select --install
 ```
 
-NOTE FOR PEOPLE ON M1 "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I do not have an M1 computer and I can neither verify the problems myself nor validate possible solutions, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gcc` via brew or macports):
+NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this  myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gcc` (possibly specifically gcc@11) via brew or macports):
 ```
 %   ln -s /usr/local/gfortran /opt/R/arm64
 ```
@@ -35,24 +50,24 @@ Most R packages used in `prettyClusters` are available as precompiled packages o
 ```
 install.packages(c("data.table", "devtools", "gggenes", "ggraph", "ggtext", "igraph", "influenceR", "magrittr", "pheatmap", "pvclust", "rlang", "scales", "seqinr", "tidygraph", "tidyverse", "utils", "viridis"))
 ```
-Listing the palette-focused packages separately, yes, there are too many options. If you don't install all of them, viridis will be the default color package.
+Listing the palette-focused packages separately, yes, there are too many options. If you don't install any of them, viridis will be the default color package.
 ```
 install.packages(c("fishualize", "ghibli", "lisa", "nord", "rtist", "scico", "wesanderson"))
 ```
-Some packages are instead found on the biology-focused Bioconductor.  To ensure that the latter can be installed, make sure you've installed BiocManager first (you can check on the current version available and its compatibility with your installed version of R [here](https://www.bioconductor.org/install/).):
+Some packages are instead found on the biology-focused Bioconductor repository.  To ensure that the latter can be installed, make sure you've installed BiocManager first (you can check on the current version available and its compatibility with your installed version of R [here](https://www.bioconductor.org/install/).):
 ```
 # installing BiocManager
 if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
 BiocManager::install(version = "3.17")
-# installing the two non-CRAN packages
+# installing the non-CRAN packages
 BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
 ```
 Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'll have to install it here (this is why I included `devtools` in the package list).  Note: it's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!:
 ```
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
-RStudio caveat: if it doesn't seem to be correctly using a newer version, try just opening a new project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a packaged is removed and reinstalled.
+RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try just opening a new project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is removed and reinstalled.
 
 ### blast, mafft, and hmmer
 In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for, either via R commands as below, or via editing your .Renviron file:
@@ -64,7 +79,7 @@ If you're not sure what directories to add, but you know that mafft or blastp wo
 %   more ~/.zshrc
 %   more ~/.bash_profile
 ```
-You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat emptor on that front.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and all 3 tools can be downloaded from some of the common package systems:
+You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat utilitor on that front too.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and you'll know how/where they got installed, so I suggest downloading the tools from some of the common package systems:
 
 #### macOS
 If you're a [homebrew](https://brew.sh/) user:
@@ -143,7 +158,7 @@ Or via MacPorts:
 You will need access to a Linux machine when using InterProScan (or a cluster, which is what I run it on.)  If you're in a situation where you can and must set it up yourself, [install instructions](https://interproscan-docs.readthedocs.io/en/latest/UserDocs.html) are available.
 
 ### Cytoscape
-If you are working with datasets where you have run EFI-EST analyses, or if you want to view the neighborhood network, you may want to [download Cytoscape](https://cytoscape.org/) - it's cross-platform and Java-based.
+If you are working with datasets where you have run EFI-EST analyses, or if you want to view the neighborhood network, you may want to [download Cytoscape](https://cytoscape.org/) - it's cross-platform and Java-based.  (It's also a huge memory hog - run on whatever you can find that has the most memory.)
 
 ### EFI-EST
-If you want to generate sequence similarity networks for your genes of interest, the [EFI-EST](https://efi.igb.illinois.edu/efi-est/) webtool is the current standard.  Use of EFI-EST is its own topic, and they have a lot of [resources](https://efi.igb.illinois.edu/training/).  For the purposes of `prettyClusters` usage, you'll want to submit a fasta file of your genes of interest via Option C (user fasta file), making sure that "Read FASTA headers" is _not_ selected (it looks for UniProt protein IDs).
+If you want to generate sequence similarity networks for your genes of interest, the [EFI-EST](https://efi.igb.illinois.edu/efi-est/) webtool is the current standard.  Use of EFI-EST is its own topic, and they have a lot of [great resources](https://efi.igb.illinois.edu/training/).  For the purposes of `prettyClusters` usage, you'll want to submit a fasta file of your genes of interest via Option C (user fasta file), making sure that "Read FASTA headers" is _not_ selected (it looks for UniProt protein IDs and will become very sad when it finds only IMG ones).
