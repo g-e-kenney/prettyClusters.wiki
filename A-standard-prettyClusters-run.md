@@ -10,7 +10,7 @@ In all cases, I've erred on the side of producing too many output files rather t
 
 ### Before you run prettyClusters
 #### Getting gene data from IMG
-A standard prettyClusters run begins with metadata and .faa-formatted protein sequences for your genes of interest, as exported from JGI's IMG-MER database. A list of genes can be compiled in a number of ways - BLAST-based searches, use of the function cart to get sequences belonging to specific families, specialized tools like the IMG-ABC suite, etc.  No matter how you got your genes of interest, you'll want to get them into your [Gene Cart](https://img.jgi.doe.gov/cgi-bin/mer/main.cgi?section=GeneCartStor&page=geneCart) (login required), head to the Upload & Export & Save tab, and export both the metadata ("Gene data in tab-delimited format to Excel") and the amino acid sequences ("FASTA Amino Acid format").
+A standard prettyClusters run begins with metadata and .faa-formatted protein sequences for your genes of interest, as exported from JGI's IMG-MER database. A list of genes can be compiled in a number of ways - BLAST-based searches, use of the function cart to get sequences belonging to specific families, specialized tools like the IMG-ABC suite, etc.  No matter how you got your genes of interest, you'll want to get them into your [Gene Cart](https://img.jgi.doe.gov/cgi-bin/mer/main.cgi?section=GeneCartStor&page=geneCart) (login required), head to the Upload & Export & Save tab, and export both the metadata ("Gene data in tab-delimited format") and the amino acid sequences ("FASTA Amino Acid format").
 
 #### Loading the package and setting your working directory
 Before you use `prettyClusters` for the first time, you might want to check out the [install guide](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide).  Otherwise, you'll just need to load the package and set your working directory to where your files are.
@@ -33,9 +33,9 @@ generateNeighborsOut <- generateNeighbors(imgGenes = "genE_img-metadata.txt", im
 ```
 
 #### Output from `generateNeighbors`
-You'll get a trimmed version of your gene sequences .faa file (with shorter names that won't break things later).  You'll also get some long lists of gene_oids for neighboring genes, split into files with <20k sequences if applicable (because that's the upload limit for IMG's Gene Cart):
+You'll get a trimmed version of your gene sequences .faa file (with shorter names that won't break things later).  You'll also get some long lists of gene_oids for neighboring genes, split into files with <20k sequences if applicable (because that's the upload limit for IMG's Gene Cart). They're saved as textfiles, but you can also see the output in R (here, the first 6 neighbors):
 ```
-head(generateNeighborsOut$neighbors)
+head(generateNeighborsOut$neighbors[1:6])
     gene_oid
 1 2745473846
 2 2649838822
@@ -44,7 +44,7 @@ head(generateNeighborsOut$neighbors)
 5 2525715806
 6 2549951351
 ```
-And you'll get a file that ties together neighbor gene_oids, the gene of interest they were generated from (source_gene_oid), and the scaffold that gene was on:
+And you'll get a file that ties together neighbor gene_oids, the gene of interest they were generated from (source_gene_oid), and the scaffold that gene was on.  Looking at the contents of that file in R, and specifically at the information for the first 6 neighbor genes:
 ```
 head(generateNeighborsOut$neighborsContext)
     gene_oid source_gene_oid source_scaffold_id
@@ -57,10 +57,10 @@ head(generateNeighborsOut$neighborsContext)
 ```
 
 #### Getting neighbor data from IMG
-You'll want to upload the list or lists of neighbor gene_oids to the IMG Gene Cart, and download the corresponding metadata (downloads as a tab-delimited text file with a slightly misleading .xls suffix) and protein sequences (as .faa files).  If your neighbor list was split into multiple files, you'll need to merge the resulting data into single metadata and protein sequence files, and `cat` is a quick command-line way to do that: 
+You'll want to upload the list or lists of neighbor gene_oids to the IMG Gene Cart, and download the corresponding metadata (downloads as a tab-delimited text file with a .txt suffix) and protein sequences (as .faa files).  If your neighbor list was split into multiple files, you'll need to merge the resulting data into single metadata and protein sequence files, and `cat` is a quick command-line way to do that (as long as you don't have other .faa or .txt files in the folder): 
 ```
 %    cat *.faa > 20210101_genE_img_neighbors.fa
-%    cat *.xls > 20210101_genE_img_neighbors.xls
+%    cat *.txt > 20210101_genE_img_neighbors.txt
 ```
 If using `cat`, don't forget to remove the surplus column names in the metadata file.  (In emacs, head to the 2nd line - after the first line of headers - and try `M-x replace-regexp [RET] gene_oid.*^J [RET] [RET]`).  
 
@@ -81,7 +81,7 @@ prepNeighborsOut <- prepNeighbors(imgGenes = "genE_img-metadata.txt", imgNeighbo
 ```
 
 #### Output from `prepNeighbors`
-The main output files are trimmed metadata and protein files for genes of interest and their neighbors.  Showing only the first few columns (and rows) here:
+The main output files are trimmed metadata and protein files for genes of interest and their neighbors.  You can also take a look at the contents within R!  Showing only the first 6 columns (and rows) of the metadata here:
 ```
 head(prepNeighborsOut$imgGenesTrimmed[,1:6])
     gene_oid               Locus.Tag    Gene.Product.Name  Genome.ID                               Genome.Name Gene.Symbol
@@ -164,7 +164,7 @@ analyzeNeighborsOut <- analyzeNeighbors(imgGenes =  "repnodeTrim_genE_genes.txt"
 ```
 
 #### Output for `analyzeNeighbors`
-Cluster identification (and ordering, in the hierarchically clustered heatmap) are added to metadata files for visualization in SSNs and in the final function, `prettyClusterDiagrams`.
+Cluster identification (and ordering, in the hierarchically clustered heatmap) are added to metadata files for visualization in SSNs and in the final function, `prettyClusterDiagrams`.  Looking at just a few columns from the metadata table (for the top 6 genes of interest or neighboring genes), you can see how everything now has a cluster number and an order (consistent with the heatmap).
 ```
 head(analyzeNeighborsOut$imgGenesTrimmed[,28:34])
   IMG.Term InterPro Hypofam efi_oid clustNum clustOrd    name
@@ -184,7 +184,7 @@ head(analyzeNeighborsOut$imgNeighborsTrimmed[,28:35])
 5               2502334479         2502206949                  zzzzzz1        1       65
 6               2502334479         2502206949                  zzzzzz1        1       65
 ```
-Additionally, you'll also get the matrix of binary absent/present values for protein families that may or may not be in the neighborhood of a given gene, ordered to correspond with the hierarchically clustered heatmap.
+Additionally, you'll also get the matrix of binary absent/present values for protein families that may or may not be in the neighborhood of a given gene, ordered to correspond with the hierarchically clustered heatmap. Looking at the first 5 rows (neighborhoods) and 10 protein families in R:
 ```
 head(analyzeNeighborsOut$orderedMatrix[1:5,1:10])
    pfam05114 TIGR04061 TIGR04159 pfam00593 pfam07715 TIGR01786 TIGR04160 TIGR01785 TIGR04052 pfam03150
@@ -194,7 +194,7 @@ head(analyzeNeighborsOut$orderedMatrix[1:5,1:10])
 4:         1         1         1         1         1         0         1         0         1         0
 5:         1         1         1         1         1         0         1         0         1         0
 ```
-Both this heatmap and an additional network-based analysis of neighborhood similarity are also visible.  A note: It's worth playing with both the tgCutoff value (.6-.65 is often but not always optimal) and with the use of repnodes or full datasets.  Too few input neighborhoods risks limiting the value of neighborhood clustering - it won't be clear that there is much of a trend - but too many highly identical neighborhoods risk the production of equally uninformative overdefined clusters.  
+Both this heatmap and an additional network-based analysis of neighborhood similarity are also made, and saved as files.  A note: It's worth playing with both the tgCutoff value (.6-.65 is often but not always optimal, but I've gone from .5-.8) and with the use of repnodes or full datasets.  Too few input neighborhoods risks limiting the value of neighborhood clustering - it won't be clear that there is much of a trend - but too many highly identical neighborhoods risk the production of equally uninformative overdefined clusters.  
 
 _Insert network and heatmap figures here._
 
@@ -217,6 +217,6 @@ prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "neighborCluste
 ```
 
 #### Output for `prettyClusterDiagrams`
-The main output for this function is graphic.  Note that you'll also get a listing of gene abundance below.  Once you're in the 1000+ genome neighborhood range, browsing neighborhoods can be intimidating, and looking only at neighborhoods for smaller subsets of data (by cluster, or for representative nodes only) may be more manageable.  
+The main output for this function is graphic (and you'll get output files containing it).  Note that you'll also get a listing of gene abundance below.  Once you're in the 1000+ genome neighborhood range, browsing neighborhoods can be intimidating, and looking only at neighborhoods for smaller subsets of data (by cluster, or for representative nodes only) may be more manageable.  
 
 _Insert gene cluster diagram here_
