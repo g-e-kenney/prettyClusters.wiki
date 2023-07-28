@@ -3,7 +3,7 @@ These are a few common issues that aren't (quite) bugs, or that are bugs that ar
 
 ## "EOF within quoted string" error in `prepNeighbors` (or later)
 Detailed error:
-```
+```R
 In scan(file = file, what = what, sep = sep, quote = quote, dec = dec,  : 
 EOF within quoted string
 ```
@@ -17,7 +17,7 @@ This can also happen because when there are an even number of unmatched quotatio
 
 ## "Viewport has zero dimension(s)" error in `prettyClusterDiagrams`
 Detailed error:
-```
+```R
 Error in grid.Call(C_convert, x, as.integer(whatfrom), as.integer(whatto),  :
 Viewport has zero dimension(s)
 ```
@@ -26,7 +26,7 @@ The most common cause:  `ggplot2` (which is one of the underlying packages respo
 
 ## Unable to find an inherited method for function 'ranges' during `gbToIMG`
 Detailed error:
-```
+```R
 Error in (function (classes, fdef, mtable)  : 
   unable to find an inherited method for function ‘ranges’ for signature ‘"NULL"’
 ```
@@ -35,7 +35,7 @@ I've seen this when "source" in the .gb file is unusual (e.g. includes < or > si
 
 ## Error in switch(seqtype ...) during `gbToIMG`
 Detailed error:
-```
+```R
 Error in switch(seqtype, bp = DNAString(chars), aa = AAString(chars),  : 
   EXPR must be a length 1 vector
 ```
