@@ -2,7 +2,7 @@
 This accessory function replaces `generateNeighbors`, taking a list of genes of interest and a directory of GenBank files and making fake IMG-formatted metadata files for them, with the goal of making non-IMG files more compatible with the rest of this toolset.  (This includes the generation of faux IMG-style gene_oids.)  Files from the ENA (note: must be converted from EMBL to GenBank) or the NCBI databases often contain less information on the annotation sources used to assign genes, so expectations should be tempered accordingly, and the same goes for some common annotation tools such as RAST.  Supplementing the annotation with the `incorpIprScan` accessory tool is recommended if you have access to a local or cluster-based InterProScan install.  Note that antiSmash-annotated .gb files contain a great deal more information than standard GenBank files, but they differ too much from standard .gb files to be parsed by this tool.  Relies on the [genbankr](https://bioconductor.org/packages/release/bioc/html/genbankr.html) and [GenomicRanges](https://bioconductor.org/packages/release/bioc/html/GenomicRanges.html) packages heavily.  
 #### Use of `gbToIMG`
 A basic run:
-```
+```R
 gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "20210101_genE_goiList.txt", neighborNum=10, geneName="genE")
 ```
 This is a fine default, but make sure you adjust your neighborhood size as desired.  I'm not using some of the fancier options here, like specifying starting IDs for the genome, gene, or scaffold (which you might want to do if you plan to combine datasets from separate `gbToIMG` runs.)
