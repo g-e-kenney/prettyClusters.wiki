@@ -8,8 +8,7 @@ You'll need a list of locus tags for your genes of interest.  If you don't have 
 
 # Modified from: https://github.com/fhsantanna/bioinfo_scripts/blob/master/gbk2faa.py
 # Usage: python gb2faa.py <input> <output> 
-# things to import                                                                                                                                                                  
-
+# things to import
 import sys
 from Bio import SeqIO
 from Bio import GenBank
