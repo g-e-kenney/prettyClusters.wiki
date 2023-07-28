@@ -36,10 +36,10 @@ for seq_record in SeqIO.parse(input_handle, "genbank") :
 output_handle.close()
 input_handle.close()
 ```
-You can get a list of .gb files in that directory and run the .faa generation script by running things on the command line as follows:
+You can get a list of .gb files in that directory and run the .faa generation script by running things on the command line as follows (adapt for .gbk as necessary):
 ```
 %    ls *.gb > gb-list.txt
-%    while read -r line; do newname=${line##*/}; newbase=${newname%.gb}; outname=${newbase}.faa; python gb2faa.py ${newname} ${outname}; done < ${inputDir}/gb-list-redux.txt; 
+%    while read -r line; do newname=${line##*/}; newbase=${newname%.gb}; outname=${newbase}.faa; python gb2faa.py ${newname} ${outname}; done < gb-list.txt; 
 ```
 You can add one last step to glom all the amino acid seqs into one big file for one big BLAST database
 ```
