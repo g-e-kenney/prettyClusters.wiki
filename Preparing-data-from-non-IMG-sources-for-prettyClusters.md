@@ -7,7 +7,7 @@ I'd suggest starting with tblastn: blastp will yield some sequences that don't c
 tail -n +8 <blast_output.txt > blast_trimmed.txt
 awk -F '\t' '{print $2}' blast_trimmed.txt > list_gb.txt
 ```
-Next, you'll want to download the scaffolds.  To avoid having to do that in some horrible manual way, I use NCBI's [Entrez Direct E-Utilities](https://www.ncbi.nlm.nih.gov/books/NBK179288/) and in this case specifically efetch.  It may be worth it to get an [NCBI API Key](https://support.nlm.nih.gov/knowledgebase/article/KA-05317/en-us) if you run this a lot.  You can run a simple script to run efetch and retrieve every scaffold. 
+Next, you'll want to download the scaffolds.  To avoid having to do that in some horrible manual way, I use NCBI's [Entrez Direct E-Utilities](https://www.ncbi.nlm.nih.gov/books/NBK179288/) and in this case specifically efetch.  It may be worth it to get an [NCBI API Key](https://support.nlm.nih.gov/knowledgebase/article/KA-05317/en-us) if you run this a lot.  You can run a simple command line script to run efetch and retrieve every scaffold. 
 ```shell
 while read -r line;
     do
@@ -45,7 +45,7 @@ while read LINE; do python3 enaDataGet.py -f embl -a $LINE; done < genome-list.t
 ```
 Run as:
 ```shell
-%   bash get-embl-genomes.sh 
+./get-embl-genomes.sh 
 ```
 The second step uses trimmed IDs for WGS sequences (remove the last 6 numbers and sometimes an additional final 0 via regex in emacs or vim).
 ```shell
@@ -56,13 +56,13 @@ while read LINE; do python3 /Volumes/drink-me/gkenney/enaBrowserTools/python3/en
 ```
 Run as:
 ```shell
-%   bash get-embl-wgs-genomes.sh 
+./get-embl-wgs-genomes.sh 
 ```
 
 Files will be compressed and (when extracted) will have .dat suffixes; you can fix that quickly at the command line:
 ```shell
-%   for g in *.gz; do gunzip $g; done
-%   for f in *.dat; do mv -- "$f" "${f%.dat}.embl"; done 
+for g in *.gz; do gunzip $g; done
+for f in *.dat; do mv -- "$f" "${f%.dat}.embl"; done 
 ```
 #### Converting EMBL files to GenBank files via `embl2gbk.py`
 To convert EMBL-formatted files into GenBank-formatted files for `genbankr`via a BioPython script::
@@ -82,7 +82,7 @@ with scandir() as it:
 ```
 Run as:
 ```shell
-%   python embl2gbk.py
+python embl2gbk.py
 ```
 Before moving on, you'll want to [split](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters#splitting-files-with-multiple-genbank-records-via-splitgbpy) any multi-GenBank records.
 
@@ -98,7 +98,7 @@ for rec in SeqIO.parse(sys.argv[1], "genbank"):
 ```
 To process every .gb file in the directory, run as:
 ```shell
-%   for file in *.gb ; do python3 splitgb.py $file ; done
+for file in *.gb ; do python3 splitgb.py $file ; done
 ```
 At this point, you should be ready to [move on](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files)  - there are one or two more steps I recommend before running [gbToIMG](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-gbToIMG).
 
@@ -124,7 +124,7 @@ with scandir() as it:
 ```
 Run as:
 ```shell
-%   python gbk2fna.py
+python gbk2fna.py
 ```
 
 #### Annotation using Prokka 
@@ -163,13 +163,13 @@ Note also that if you are using RAST via kBase, there are a bunch of kinds of ge
 
 To do this, we'll take the [.gff](https://useast.ensembl.org/info/website/upload/gff.html)/[.gff3](https://useast.ensembl.org/info/website/upload/gff3.html) files (_not_ [.gb/.gbk/gbf/.gbff](https://www.ncbi.nlm.nih.gov/Sitemap/samplerecord.html)) that can be produced for your newly annotated genome, one can do some terrible sed-based regex stuff to make IDs into locus tags, handle some other weirdness, and generally make something that can be transformed into a halfway passable GenBank file via the emboss tool seqret (available via [brewsci/bio](https://github.com/brewsci/homebrew-bio) on macOS): 
 ```shell
-%   sed -i '' "s/ID=/locus_tag=/g" *.gff
-%   sed -i '' "s/_mRNA//g" *.gff
-%   sed -i '' "s/_exon_1//g" *.gff
-%   sed -i '' "s/_CDS//g" *.gff
-%   sed -i '' "s/Parent=.*\;//g" *.gff
-%   sed -i '' "s/Parent=.*\$//g" *.gff
-%   seqret -sequence *.fa -feature -fformat gff -fopenfile *.gff -osformat genbank -auto
+sed -i '' "s/ID=/locus_tag=/g" *.gff
+sed -i '' "s/_mRNA//g" *.gff
+sed -i '' "s/_exon_1//g" *.gff
+sed -i '' "s/_CDS//g" *.gff
+sed -i '' "s/Parent=.*\;//g" *.gff
+sed -i '' "s/Parent=.*\$//g" *.gff
+seqret -sequence *.fa -feature -fformat gff -fopenfile *.gff -osformat genbank -auto
 ```
 You'll also need to add `source` feature for each scaffold, for which I don't have a great tool at the moment.  To do this, you can add it manually as the first thing under FEATURES in every GenBank file - "NNNNN" is just the scaffold length here, which you'll find as the length in bp on the very first (LOCUS) line.
 ```
