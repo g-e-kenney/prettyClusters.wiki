@@ -37,7 +37,7 @@ output_handle.close()
 input_handle.close()
 ```
 You can get a list of .gb files in that directory and run the .faa generation script by running things on the command line as follows (adapt for .gbk as necessary):
-```shell
+```zsh
 ls *.gb > gb-list.txt
 while read -r line; do newname=${line##*/}; newbase=${newname%.gb}; outname=${newbase}.faa; python gb2faa.py ${newname} ${outname}; done < gb-list.txt; 
 ```
