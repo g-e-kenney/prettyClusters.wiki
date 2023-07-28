@@ -1,6 +1,35 @@
 ## Getting adequately formatted GenBank files for `prettyClusters`
 Native IMG data is easier to work with, but some tools do not play nicely with IMG, and not all organism types are well-represented in all databases.  The methods described here are aimed towards getting data from the ENA/EMBL, UniProt, or NCBI databases (or from poorly annotated files) and making said data compatible with `prettyClusters`, using GenBank sequence+annotation files as an intermediate step.  Unfortunately, the data quality can be pretty heterogeneous, and when this is the case, a lot of terrible kludges may be required - particularly if you are doing any work with non-EMBL/NCBI files.  To make some of these kludges work, you may need [enaBroswerTools](https://github.com/enasequence/enaBrowserTools), [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6), [emboss](http://emboss.sourceforge.net/), and functioning [BioPython](https://biopython.org/wiki/Getting_Started) and possibly even [BioPerl](https://github.com/bioperl/bioperl-live/blob/master/README.md) installations.  Yes, everything is terrible; there's a reason I recommend starting with IMG.
 
+### Getting a list of NCBI IDs via BLAST for your genes of interest
+I'd suggest starting with tblastn: blastp will yield some sequences that don't come from nucleotide sequences.  (However, tblastn is more CPU intensive, and you may get throttled.) From a given tBLASTn search against NR or WGS, you can choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  However, this can get tedious (and generates a monster file) - you do have other options.  If running via the web interface, for example, download the results as a "hit table" - this will give you results in a tab-delimited text file format.  The important thing here is the *subject accession version* - this is the ID that will let you download scaffolds that will let you extract information about neighboring genes.  This is in the second column by default.  You can use some basic command line tools to remove the header and extract the list of scaffolds:
+```
+tail -n +8 <blast_output.txt > blast_trimmed.txt
+awk -F '\t' '{print $2}' blast_trimmed.txt > list_gb.txt
+```
+Next, you'll want to download the scaffolds.  To avoid having to do that in some horrible manual way, I use NCBI's [Entrez Direct E-Utilities](https://www.ncbi.nlm.nih.gov/books/NBK179288/) and in this case specifically efetch.  It may be worth it to get an [NCBI API Key](https://support.nlm.nih.gov/knowledgebase/article/KA-05317/en-us) if you run this a lot.  You can run a simple script to run efetch and retrieve every scaffold. 
+```
+while read -r line;
+    do
+        # sequence-specific naming                                                                                                       
+        gbID="${line}"
+        gbName="${gbID}.gbk"
+        # sequence-specific file download                                                                                                
+        efetch -db nucleotide -id $line -format gbwithparts > "${gbName}"
+    done < list_gb.txt
+```
+If you initially used tblastn or blastn, you don't have protein IDs - and thus locus tags.  You'll need to reblast sequences to extract them.  To do this, you'll also need to extract the amino acid sequences.  I use the gbk2faa.py script [here](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files#preparing-for-gb2img), and proceed to use the workflow described there to tie blast hits to locus_tag values.
+
+If you initially used blastp, things are rather harder: your blastp hits may not be associated with any nucleotide sequences, or with sequences in a range of nucleotide databases.  You'll need to string together increasingly complicated eutils commands, e.g.:
+```
+elink -db protein -id $line -target nucleotide | efetch -format gbwith parts > "${gbName}"
+```
+...*but* that tends to be less reliable on hits from WGS assemblies - if it fails, sometimes an even more set of arcane searches will trace the protein sequence to the assembly to the downloadable GenBank file, e.g.:
+```
+elink -target $ncbiOutDB -db $ncbiInDB -id $searchID | elink -target assembly -db nuccore | esummary | xtract -pattern AssemblyAccession -element AssemblyAccession | elink -target nuccore -name assembly_nuccore_insdc -db assembly | efetch -format gbwithparts > "${gbName}"
+```
+(And sometimes that still fails.) But in the end, you can get to the same place: With the downloaded scaffold information, you can retrieve the amino acid sequences via [gbk2faa.py](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files#preparing-for-gb2img), and proceed to use the workflow described there to tie blast hits to locus_tag values and move on to `gbToIMG`. 
+
 ### Getting a list of UniProt IDs for your genes of interest
 ...you can do this via a bunch of different methods.  [Blast](https://www.uniprot.org/blast/) on UniProt (or search by Pfam, TIGRfam, etc.), searches of several varieties on [hmmer at EMBL-EBI](https://www.ebi.ac.uk/Tools/hmmer/), etc.  The list of IDs can be submitted to UniProt via [retrive/ID mapping](https://www.uniprot.org/uploadlists/).  A metadata table for the results can be exported - make sure EMBL and RefSeq columns are enabled (they're under Databases: Sequences) - and the scaffold list can be scraped from that.  Note that you can also implement some other crude filters at this point - removing sequences below or above certain cutoffs, for example, or sequences with (or lacking) transmembrane helices.
 
@@ -56,9 +85,6 @@ Run as:
 %   python embl2gbk.py
 ```
 Before moving on, you'll want to [split](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters#splitting-files-with-multiple-genbank-records-via-splitgbpy) any multi-GenBank records.
-
-### Scaffold download from GenBank
-There are a number of ways you can get scaffolds with genes of interest from NCBI.  From a given tBLASTn search against NR or WGS, you can also choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  Note that these must be nucleotide records; a BLASTp query will produce records for single proteins, and those are not suitable for analyzing genome neighborhoods.  Some of the nucleotide records will be huge (entire genomes); you can manually open the Graphics view for any given accession and export the ~50kb around your blast hit as a GenBank file, but that's relatively time-intensive.  Alternately, with a list of bulk NCBI accession codes for scaffolds of interest (from UniProt or any other source), [eUtils](https://www.ncbi.nlm.nih.gov/books/NBK179288/#chapter6) can be used to download the scaffolds.  Some epost/efetch-based scripts for this that I have not yet vetted are on [Biostars](https://www.biostars.org/p/66921/).  There's also a web interface called [Batch Entrez](https://www.ncbi.nlm.nih.gov/sites/batchentrez).  
 
 #### Splitting files with multiple GenBank records via `splitgb.py`
 Multi-GenBank files cause issues with `genbankr` in R (though that's a bit downstream), so we've got to split them.  BioPython script for this:
