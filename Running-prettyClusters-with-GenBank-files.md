@@ -42,11 +42,11 @@ ls *.gb > gb-list.txt
 while read -r line; do newname=${line##*/}; newbase=${newname%.gb}; outname=${newbase}.faa; python gb2faa.py ${newname} ${outname}; done < gb-list.txt; 
 ```
 You can add one last step to glom all the amino acid seqs into one big file for one big BLAST database
-```shell
+```zsh
 cat *.faa > combo.fa
 ```
 You'll need to blast for your proteins of interest, starting with a .fa-formatted input sequence (here `PROTEIN.fa`.)  Depending on your protein family, you can tweak the blast parameters as needed (e.g. percent identity cutoffs.)
-```shell
+```zsh
 makeblastdb -in combo.fa -dbtype prot -out combo
 blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 
 ```
