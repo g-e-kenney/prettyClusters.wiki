@@ -4,7 +4,7 @@ Generally, after running `prepNeighbors`, I submit the trimmed protein sequences
 Before using, you'll need to export the node metadata tables for your full network and the network at your desired repnode %ID.  By default, these will be .csv files.  Make sure that you do this without putting the networks in the same "Network Collection" in Cytoscape - this can affect the metadata export!
 
 #### Use of `repnodeTrim`
-```
+```R
 repnodeTrimOut <- repnodeTrim(imgGenes = "20210101_neighborTrim_genE_genes.txt", imgNeighbors = "20210101_neighborTrim_genE_neighbors.txt", imgGeneSeqs = "20210101_neighborTrim_genE_geneSeqs.fa", imgNeighborSeqs = "20210101_neighborTrim_genE_neighborSeqs.fa`", geneName = "genE", efiFullMetadata = "20210101_genE_efiMetadata_Full.csv", efiFinalMetadata = "20210101_genE_efiMetadata_Repnodes95.csv")
 ```
 Note that if you use this, you'll want to specify whether downstream analyses use repnodes or not (this is an option in all functions)!  Also, even when working with the full dataset, you'll want to use the metadata from this file, since you'll be able to map it back onto your SSNs.  
