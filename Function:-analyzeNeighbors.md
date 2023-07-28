@@ -6,11 +6,11 @@ This is separate from `prepNeighbors` because most of the analyses make sense to
 - `neighborCluster` Clusters genomic neighborhoods on the basis of their similarity, using that data.  Automatic assignment to clusters is an option, using [tidygraph](https://github.com/thomasp85/tidygraph) (currently recommended) or [pvclust](https://github.com/shimo-lab/pvclust).  The exported metadata can - among other things - be re-imported to Cytoscape while viewing the EFI-derived SSN, and the cluster info can also be used in `prettyClusterDiagrams`.
 #### Use of `analyzeNeighbors`
 The simplest run - no automatic identification of families of similar genome neighborhoods, just quantification of common families and hierarchical clustering for visualization.
-```
+```R
 analyzeNeighborsOut <- analyzeNeighbors(imgGenes = "20210101_neighborTrim_genE_genes.txt", imgNeighbors = "20210101_neighborTrim_genE_neighbors.txt", geneName = "genE")	
 ```
 My more commonly used settings: A fancier run, where we're working with EFI repnodes, we're allowing use of hypothetical protein families (from `prepNeighbors`), and we're automatically identifying neighborhood types using a tidygraph-based network (under default conditions.)  
-```
+```R
 analyzeNeighborsOut <- analyzeNeighbors(imgGenes = "20210101_repnodeTrim_genE_repnodeGenes.txt", imgNeighbors = "20210101_repnodeTrim_genE_repnodeNeighbors.txt", geneName = "genE", efiRepnodes = TRUE, useHypo = TRUE, autoClust = TRUE)	
 ```
 Note that additional advanced options (tweaking the thresholds for identifying protein families and the network settings) are available.
