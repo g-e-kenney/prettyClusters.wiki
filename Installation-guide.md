@@ -4,14 +4,14 @@
 ### A hardware note
 Some tools allow you to specify the number of threads on your CPU are getting used.  
 On macOS, you can use a sysctl command to get this informatl - the "hw.logicalcpu" value is your number of threads.
-```
+```zsh
 %      sysctl hw.physicalcpu hw.logicalcpu
 hw.physicalcpu: 8
 hw.logicalcpu: 16
 ```
 On Windows, going to Task Manager > performance > CPU will give you the number of logical processors, i.e. threads
 On Linux, try nproc.
-```
+```zsh
 %      nproc --all
 16
 ```
@@ -23,22 +23,22 @@ If you haven't already, install first [R](https://www.r-project.org/) and then -
 If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  
 
 If you are on MacOS, make sure you have XCode installed, and install [gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) and [XQuartz](https://www.xquartz.org/).  The first two are going to be necessary for building packages from source, and XQuartz is necessary for graphics in some R packages.  If you aren't sure you have XCode installed, run the following in Terminal and it'll either tell you it is installed or install itself:
-```
+```zsh
 %   xcode-select --install
 ```
 
 NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this  myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gcc` (possibly specifically gcc@11) via brew or macports):
-```
+```zsh
 %   ln -s /usr/local/gfortran /opt/R/arm64
 ```
 You may also want to add the following to `~/.R/Makevars` (if this is in fact where your gfortran is installed):
-```
+```zsh
 FC = /usr/local/gfortran/bin/gfortran
 F77 = /usr/local/gfortran/bin/gfortran
 FLIBS = -L/usr/local/gfortran/lib -lgfortran -lm
 ```
 During package installation in R, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
-```
+```zsh
 %   brew install xz
 %   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
 %   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma /opt/R/arm64/include/lzma
@@ -47,15 +47,15 @@ Note that these hacks may break when, say, you update `gfortran` or `xz` or R/RS
 
 #### Installing R packages
 Most R packages used in `prettyClusters` are available as precompiled packages on [CRAN](https://cran.r-project.org/); a few are found in other repositories or need to be compiled from source, which is why I suggested installing `gfortran` and XCode and/or rtools.  Note that most of the core tidyverse packages - dplyr, ggplot2, stringr, tibble, tidyr - get used at some point, so I'd suggest installing it all.  
-```
+```R
 install.packages(c("data.table", "devtools", "gggenes", "ggraph", "ggtext", "igraph", "influenceR", "magrittr", "pheatmap", "pvclust", "rlang", "scales", "seqinr", "tidygraph", "tidyverse", "utils", "viridis"))
 ```
 Listing the palette-focused packages separately, yes, there are too many options. If you don't install any of them, viridis will be the default color package.
-```
+```R
 install.packages(c("fishualize", "ghibli", "lisa", "nord", "rtist", "scico", "wesanderson"))
 ```
 Some packages are instead found on the biology-focused Bioconductor repository.  To ensure that the latter can be installed, make sure you've installed BiocManager first (you can check on the current version available and its compatibility with your installed version of R [here](https://www.bioconductor.org/install/).):
-```
+```R
 # installing BiocManager
 if (!requireNamespace("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
@@ -64,18 +64,18 @@ BiocManager::install(version = "3.17")
 BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
 ```
 Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'll have to install it here (this is why I included `devtools` in the package list).  Note: it's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!:
-```
+```R
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
 RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try just opening a new project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is removed and reinstalled.
 
 ### blast, mafft, and hmmer
 In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for, either via R commands as below, or via editing your .Renviron file:
-```
+```R
 Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/MISCELLANEOUS/PATHS/HERE")
 ```
 If you're not sure what directories to add, but you know that mafft or blastp work in the Terminal, check your profile files and see what the PATH variables contain there:
-```
+```zsh
 %   more ~/.zshrc
 %   more ~/.bash_profile
 ```
@@ -83,13 +83,13 @@ You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LAT
 
 #### macOS
 If you're a [homebrew](https://brew.sh/) user:
-```
+```zsh
 %   brew install blast
 %   brew install mafft
 %   brew install hmmer
 ```
 Or if you prefer [macports](https://www.macports.org/):
-```
+```zsh
 %   sudo port install ncbi-blast+
 %   sudo port install mafft
 %   sudo port install hmmer
@@ -98,7 +98,7 @@ NOTE: if you are on an M1 or M2 macOS system, for hmmer, you will currently want
 
 #### wsl (Ubuntu on Windows)
 Ubuntu apt-based package instructions below; if you use something else, you probably can extrapolate accordingly.
-```
+```zsh
 %   apt install ncbi-blast+
 %   apt install mafft
 %   apt install hmmer
@@ -109,48 +109,48 @@ For extracting data from GenBank formatted files, I use a range of additional to
 
 #### python
 It can be a good idea to use a local install of python rather than the OS version, so that you can control updates.  Homebrew and MacPorts are fine options, and python can be installed as above.
-```
+```zsh
 %   brew install python
 ```
 or
-```
+```zsh
 %   sudo port install python39
 %   sudo port select --set python python39
 %   sudo port select --set python3 python39
 ``` 
 
 #### BioPerl
-As with python, it can be good to have a version of perl that is not the MacOS-controlled default.  You can install it via MacPorts or Homebrew as above (or from other sources like [perlbrew](https://install.perlbrew.pl):
-```
+As with python, it can be good to have a version of perl that is not the MacOS-controlled default, though this is less mission-critical than having an up-to-date python install for most purposes.  You can install it via MacPorts or Homebrew as above (or from other sources like [perlbrew](https://install.perlbrew.pl):
+```zsh
 %   brew install perl
 ```
 or
-```
+```zsh
 %   sudo port install perl5
 ``` 
 Then install the BioPerl modules. Start by opening up CPAN:
-```
+```zsh
 %   perl -MCPAN -e shell
 ```
 Look for bioperl distributions and figure out which is the newest:
-```
+```zsh
 cpan> d /bioperl/
 Distribution    CJFIELDS/BioPerl-1.6.901.tar.gz
 Distribution    CJFIELDS/BioPerl-1.6.923.tar.gz
 Distribution    CJFIELDS/BioPerl-1.6.924.tar.gz
 ```
 Now install it:
-```
+```zsh
 cpan> install CJFIELDS/BioPerl-1.6.924.tar.gz
 ```
 
 #### emboss
-Emboss is helpful when working with self-annotated files (from RAST, prokka, etc.)  Installable via homebrew:
-```
+Emboss is helpful when working with self-annotated files (from RAST, prokka, etc.) but is not needed for many workflows. Installable via homebrew:
+```zsh
 %   brew install brewsci/bio/emboss
 ```
 Or via MacPorts:
-```
+```zsh
 %   sudo port install EMBOSS
 ```
 
