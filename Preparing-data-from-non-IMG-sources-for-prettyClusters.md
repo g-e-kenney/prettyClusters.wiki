@@ -3,12 +3,12 @@ Native IMG data is easier to work with, but some tools do not play nicely with I
 
 ### Getting a list of NCBI IDs via BLAST for your genes of interest
 I'd suggest starting with tblastn: blastp will yield some sequences that don't come from nucleotide sequences.  (However, tblastn is more CPU intensive, and you may get throttled.) From a given tBLASTn search against NR or WGS, you can choose "Download"/"GenBank (Complete Sequence)", directly to the right of "Sequences producing significant alignments" on the "Descriptions" panel of the results, and you'll get the results in one ginormous multi-GenBank file.  However, this can get tedious (and generates a monster file) - you do have other options.  If running via the web interface, for example, download the results as a "hit table" - this will give you results in a tab-delimited text file format.  The important thing here is the *subject accession version* - this is the ID that will let you download scaffolds that will let you extract information about neighboring genes.  This is in the second column by default.  You can use some basic command line tools to remove the header and extract the list of scaffolds:
-```
+```shell
 tail -n +8 <blast_output.txt > blast_trimmed.txt
 awk -F '\t' '{print $2}' blast_trimmed.txt > list_gb.txt
 ```
 Next, you'll want to download the scaffolds.  To avoid having to do that in some horrible manual way, I use NCBI's [Entrez Direct E-Utilities](https://www.ncbi.nlm.nih.gov/books/NBK179288/) and in this case specifically efetch.  It may be worth it to get an [NCBI API Key](https://support.nlm.nih.gov/knowledgebase/article/KA-05317/en-us) if you run this a lot.  You can run a simple script to run efetch and retrieve every scaffold. 
-```
+```shell
 while read -r line;
     do
         # sequence-specific naming                                                                                                       
@@ -21,11 +21,11 @@ while read -r line;
 If you initially used tblastn or blastn, you don't have protein IDs - and thus locus tags.  You'll need to reblast sequences to extract them.  To do this, you'll also need to extract the amino acid sequences.  I use the gbk2faa.py script [here](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files#preparing-for-gb2img), and proceed to use the workflow described there to tie blast hits to locus_tag values.
 
 If you initially used blastp, things are rather harder: your blastp hits may not be associated with any nucleotide sequences, or with sequences in a range of nucleotide databases.  You'll need to string together increasingly complicated eutils commands, e.g.:
-```
+```shell
 elink -db protein -id $line -target nucleotide | efetch -format gbwith parts > "${gbName}"
 ```
 ...*but* that tends to be less reliable on hits from WGS assemblies - if it fails, sometimes an even more set of arcane searches will trace the protein sequence to the assembly to the downloadable GenBank file, e.g.:
-```
+```shell
 elink -target $ncbiOutDB -db $ncbiInDB -id $searchID | elink -target assembly -db nuccore | esummary | xtract -pattern AssemblyAccession -element AssemblyAccession | elink -target nuccore -name assembly_nuccore_insdc -db assembly | efetch -format gbwithparts > "${gbName}"
 ```
 (And sometimes that still fails.) But in the end, you can get to the same place: With the downloaded scaffold information, you can retrieve the amino acid sequences via [gbk2faa.py](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files#preparing-for-gb2img), and proceed to use the workflow described there to tie blast hits to locus_tag values and move on to `gbToIMG`. 
@@ -37,36 +37,36 @@ elink -target $ncbiOutDB -db $ncbiInDB -id $searchID | elink -target assembly -d
 EMBL/ENA accession IDs are often included with UniProt records.  With a list of scaffolds containing genes of interest, [enaBroswerTools](https://github.com/enasequence/enaBrowserTools) can be used to bulk download those scaffolds from EMBL.  
 #### Using `enaBrowserTools`to download sequences
 The first step targets non-WGS scaffolds using the `enaDataGet.py` script from `enaBrowserTools` (note: correct the enaDataGet.py path as necessary):
-```
+```shell
 #!/bin/bash
 # get-embl-genomes.sh
 # Read a string with spaces using for loop                                                                                  
 while read LINE; do python3 enaDataGet.py -f embl -a $LINE; done < genome-list.txt
 ```
 Run as:
-```
+```shell
 %   bash get-embl-genomes.sh 
 ```
 The second step uses trimmed IDs for WGS sequences (remove the last 6 numbers and sometimes an additional final 0 via regex in emacs or vim).
-```
+```shell
 #!/bin/bash                                                                                                                 
 # get-embl-wgs-genomes.sh
 # Read a string with spaces using for loop                                                                                  
 while read LINE; do python3 /Volumes/drink-me/gkenney/enaBrowserTools/python3/enaDataGet.py -f embl -a $LINE; done < genome-list-trimmed.txt
 ```
 Run as:
-```
+```shell
 %   bash get-embl-wgs-genomes.sh 
 ```
 
 Files will be compressed and (when extracted) will have .dat suffixes; you can fix that quickly at the command line:
-```
+```shell
 %   for g in *.gz; do gunzip $g; done
 %   for f in *.dat; do mv -- "$f" "${f%.dat}.embl"; done 
 ```
 #### Converting EMBL files to GenBank files via `embl2gbk.py`
 To convert EMBL-formatted files into GenBank-formatted files for `genbankr`via a BioPython script::
-```
+```python
 ##!/opt/local/bin/python                                                                                                    
 # embl2gbk
 
@@ -81,14 +81,14 @@ with scandir() as it:
             print("Converted %i records" % count)
 ```
 Run as:
-```
+```shell
 %   python embl2gbk.py
 ```
 Before moving on, you'll want to [split](https://github.com/g-e-kenney/prettyClusters/wiki/From-UniProt,-EMBL,-and-GenBank-to-prettyClusters#splitting-files-with-multiple-genbank-records-via-splitgbpy) any multi-GenBank records.
 
 #### Splitting files with multiple GenBank records via `splitgb.py`
 Multi-GenBank files cause issues with `genbankr` in R (though that's a bit downstream), so we've got to split them.  BioPython script for this:
-```
+```python
 ##!/opt/local/bin/python                                                                                                    
 # splitgb.py                                                                                                   
 from Bio import SeqIO
@@ -97,7 +97,7 @@ for rec in SeqIO.parse(sys.argv[1], "genbank"):
     SeqIO.write([rec], open(rec.id + ".gb", "w"), "genbank")
 ```
 To process every .gb file in the directory, run as:
-```
+```shell
 %   for file in *.gb ; do python3 splitgb.py $file ; done
 ```
 At this point, you should be ready to [move on](https://github.com/g-e-kenney/prettyClusters/wiki/Running-prettyClusters-with-GenBank-files)  - there are one or two more steps I recommend before running [gbToIMG](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-gbToIMG).
@@ -108,7 +108,7 @@ sequences and annotate them entirely yourself.  Alternately, some data sources (
 
 #### Extracting nucleic acid sequences from GenBank files via `gbk2fna`
 If you have GenBank files with sequences and you lack the sequence-only file (or it's too annoying to track it down), you can extract the sequence via this script.
-```
+```python
 ##!/opt/local/bin/python                                                                                                    
 #gbk2fna
 
@@ -123,14 +123,14 @@ with scandir() as it:
             print("Converted %i records" % count)
 ```
 Run as:
-```
+```shell
 %   python gbk2fna.py
 ```
 
 #### Annotation using Prokka 
 So far, I've found [prokka](https://github.com/tseemann/prokka) to be relatively decent in terms of generating reasonable GenBank files.  (BIG CAVEAT: Prokka is for prokaryotes and will not deal with, say, fungal genomes correctly!!!!)  I currently just run a command-line version on a cluster via the following shell script (`multiProkka.sh`), but you may need to adapt it for your use.  You'll need functioning versions of Java and NCBI's blast tools.  This script assumes you've got a directory of .fna files (the contigs/scaffolds with your gene of interest) and want to annotate them individually.  If you have a smaller number of sequences and have more information about them (e.g. you have actual species names), you may want to run `prokka` on those sequences individually and provide the extra information in the annotation command so that the output files are more fleshed out.  Note that I haven't confirmed that kBase or other similar implementations of `prokka` have sound defaults and correctly configured GenBank outputs, so be careful.
 
-```
+```shell
 #!/bin/bash  
 
 # variables                                                                                                                                                                                                   
@@ -162,7 +162,7 @@ A word of caution: at least some implementations of RAST generate GenBank-format
 Note also that if you are using RAST via kBase, there are a bunch of kinds of genome "objects" that will not return the sorts of annotations you may want: the most cautious approach is to upload all the .fna files as individual files (_not_ a multi-.fna file), opt for "Batch Import Assembly", opt for "Annotate Multiple Microbial Assemblies wth RASTtk" (multiple assemblies so that they don't get treated as scaffolds in one genome), and export the .gff & .fna files (...and if kBase has a good way to do this as a batch job, I haven't identified it - when I've done this, I've done a manual export from my data browser for each annotated file.  It may be easier to use the [RAST server](https://rast.nmpdr.org/) or a local install - I haven't verified that those make the same slightly iffy GenBank files that kBase does (no "source" feature, no "locus_tag" IDs, no amino acid translations), you can follow the same steps to clean up your output.  
 
 To do this, we'll take the [.gff](https://useast.ensembl.org/info/website/upload/gff.html)/[.gff3](https://useast.ensembl.org/info/website/upload/gff3.html) files (_not_ [.gb/.gbk/gbf/.gbff](https://www.ncbi.nlm.nih.gov/Sitemap/samplerecord.html)) that can be produced for your newly annotated genome, one can do some terrible sed-based regex stuff to make IDs into locus tags, handle some other weirdness, and generally make something that can be transformed into a halfway passable GenBank file via the emboss tool seqret (available via [brewsci/bio](https://github.com/brewsci/homebrew-bio) on macOS): 
-```
+```shell
 %   sed -i '' "s/ID=/locus_tag=/g" *.gff
 %   sed -i '' "s/_mRNA//g" *.gff
 %   sed -i '' "s/_exon_1//g" *.gff
@@ -177,7 +177,7 @@ FEATURES
      source          1..NNNNN
 ```
 The protein translations are missing at this stage; we can use some BioPerl adapted from [here](https://github.com/thackl/seq-scripts/blob/master/bin/gb-add-trans) to get translations added back into the "product" tags:
-```
+```perl
 #!/usr/bin/env perl                                                                                                                                                                                                       
 use strict;                                                                                                                                                                                                               
 use Bio::SeqIO;                                                                                                                                                                                                           
@@ -197,12 +197,10 @@ while (my $seq = $in->next_seq) {
 
 #    if ($f->primary_tag eq 'gene') {                                                                                                                                                                                     
 #          $f->remove_tag('product');                                                                                                                                                                                     
-#    }                                                                                                                                                                                                                    
-    next unless $f->primary_tag eq 'CDS';
-
-    next unless $f->length >= $minlen;
-
-    next if !$pseudo and $f->has_tag('pseudo');
+#    }    
+next unless $f->primary_tag eq 'CDS';
+next unless $f->length >= $minlen;
+next if !$pseudo and $f->has_tag('pseudo');
 
     my $prod = TAG($f, 'product') || $blank;
 
@@ -292,7 +290,7 @@ sub usage {
 #----------------------------------------------------------------------~
 ```
 Run as: 
-```
+```shell
 ./gb-aa.sh  genome.genbank > genome.gb
 ```
 
