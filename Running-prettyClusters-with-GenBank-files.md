@@ -4,23 +4,23 @@
 ### Preparing for gb2IMG
 You'll need a list of locus tags for your genes of interest.  If you don't have this, you can re-generate it by making all your .gb files into one ginormous multi-GenBank file, extracting the amino acid sequences (if you don't have the amino acid fasta files already), blasting against them, and extracting the list of locus tags from the blast results.  Making the multi-GenBank file in a terminal window is straightforward.  You'll make a little script called `gb2faa.py`: 
 ```
-##!/opt/local/bin/python                                                                                                                                                            
+##!/opt/local/bin/python
 
-# Modified from: https://github.com/fhsantanna/bioinfo_scripts/blob/master/gbk2faa.py                                                                                               
-# Usage: python gb2faa.py <input> <output>                                                                                                                                          
-
+# Modified from: https://github.com/fhsantanna/bioinfo_scripts/blob/master/gbk2faa.py
+# Usage: python gb2faa.py <input> <output> 
 # things to import                                                                                                                                                                  
+
 import sys
 from Bio import SeqIO
 from Bio import GenBank
 
-# files                                                                                                                                                                             
+# files
 gbk_filename = sys.argv[1]
 faa_filename = sys.argv[2]
 input_handle  = open(gbk_filename, "r")
 output_handle = open(faa_filename, "w")
 
-# actual thing                                                                                                                                                                      
+# actual thing
 for seq_record in SeqIO.parse(input_handle, "genbank") :
     print("Dealing with GenBank record %s" % seq_record.id)
     for seq_feature in seq_record.features :
