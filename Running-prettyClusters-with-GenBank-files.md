@@ -99,8 +99,8 @@ At this point, one quick note:  If you are using a combination of IMG and non-IM
 ```
 %   cat 20210101_generateNeighbors_genE.fa 20210101_gb2img_genE_geneSeqs.fa > 20210101_combo_genE.fa 
 %   cat 20210101_img_genE_neighbors.fa 20210101_gb2img_genE_neighborSeqs.fa > 20210101_combo_genE_neighbors.fa 
-%   cat 20210101_img_genE.xls 20210101_gb2img_genE_geneData.txt > 20210101_combo_genE.txt 
-%   cat 20210101_img_genE_neighbors.xls 20210101_incorpIprScan_genE_neighborData.txt > 20210101_combo_genE_neighbors.txt
+%   cat 20210101_img_genE.txt 20210101_gb2img_genE_geneData.txt > 20210101_combo_genE.txt 
+%   cat 20210101_img_genE_neighbors.txt 20210101_incorpIprScan_genE_neighborData.txt > 20210101_combo_genE_neighbors.txt
 %   cat 20210101_generateNeighbors_genE_context.txt 20210101_gb2img_genE_neighborcontext.txt > 20210101_combo_genE_context.txt
 ```
 However, two important notes:  you'll need to delete the extra set of column headers that will end up in the metadata and context files if you do this, and you'll want to check and make sure that columns are all in the same order!  (They _should_ be, but it's best to be sure, and that's why I'm not deleting them by default.  If you're feeling lucky, you can trim the header line of the second file via `tail -n +2 file.txt` before using `cat`.)  This is also a good point to go into the metadata and make any changes necessary.  There isn't a one-to-one correlation between GenBank features and IMG metadata fields, and while `gbToIMG` does its best, it has issues with some fields.  In particular, the Genome Name may need some repair, and the accession may need to be moved to another column.  For MAGs and metagenomes, you'll probably need to find some compromise that re-uses a not-quite-appropriate column for the bin, the metagenome source, etc.  The Genome Name is used in `prettyClusterDiagrams`, so try to keep that unique, legible, and informative.  
