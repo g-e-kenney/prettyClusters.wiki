@@ -2,7 +2,11 @@
 ...sorta?  Getting relatively standard GenBank files that have halfway-functional annotations can be challenging, and a surprising number of sources and programs yield malformed GenBank files that will break some of the tools used here.  I've got a [rough guide](https://github.com/g-e-kenney/prettyClusters/wiki/Preparing-data-from-non-IMG-sources-for-prettyClusters) on some of the steps that might be necessary to get usable GenBank files, depending on the source (unannotated MAGs or WGS datasets, poorly annotated data, etc.).  Once you're armed with some relatively well-formed GenBank files, though, `gbToIMG` and `incorpIprScan` are functions that can replace `generateNeighbors` as the entry point into the `prettyClusters` tool set.
 
 ### Preparing for gb2IMG
-You'll need a list of locus tags for your genes of interest.  If you don't have this, you can re-generate it by making all your .gb files into one ginormous multi-GenBank file, extracting the amino acid sequences (if you don't have the amino acid fasta files already), blasting against them, and extracting the list of locus tags from the blast results.  Making the multi-GenBank file in a terminal window is straightforward.  You'll make a little script called `gb2faa.py`: 
+You'll need a list of locus tags for your genes of interest.  If you don't have this, you can re-generate it by making all your .gb files into one ginormous multi-GenBank file, extracting the amino acid sequences (if you don't have the amino acid fasta files already), blasting against them, and extracting the list of locus tags from the blast results.  Making the multi-GenBank file in a terminal window is straightforward-ish.  One option: install some of the broadly useful [bit](https://github.com/AstrobioMike/bit) tools and use `bit-genbank-to-AA-seqs`.
+```
+bit-genbank-to-AA-seqs -i sequence.gbk -f sequence.faa   
+```
+You can also make a little script like this one called `gb2faa.py`: 
 ```python
 ##!/opt/local/bin/python
 
@@ -36,7 +40,7 @@ for seq_record in SeqIO.parse(input_handle, "genbank") :
 output_handle.close()
 input_handle.close()
 ```
-You can get a list of .gb files in that directory and run the .faa generation script by running things on the command line as follows (adapt for .gbk as necessary):
+You can get a list of .gb files in that directory and run the .faa generation script by running things on the command line as follows (adapt for ".gbk" if necessary, and use the bit tool instead instead if preferred):
 ```zsh
 ls *.gb > gb-list.txt
 while read -r line; do newname=${line##*/}; newbase=${newname%.gb}; outname=${newbase}.faa; python gb2faa.py ${newname} ${outname}; done < gb-list.txt; 
@@ -51,6 +55,8 @@ makeblastdb -in combo.fa -dbtype prot -out combo
 blastp -db combo -query PROTEIN.fa -outfmt 6 -out combo.tsv -num_threads 4 
 ```
 The output format for this is a tab-delimited textfile, and the IDs of subject sequences will be in the `sseqid` column.  You can filter results based on percent ID, e-value, etc.  The protein sequence IDs can be used for your locus tag input text file.  Note that if there should be just one hit for your protein family per scaffold sequence, you may find it easier to just return the best result, and to do that you can add another term to your blast search(`-max_targ_seqs 1`) - but be careful, because this may not be good assumption for all protein families.  
+
+Note that there's a major failure point here: even in the NR database, some genomes aren't annotated (WGS is worse), and some have non-standard annotations that 
 
 ### Generating gene and neighbor sequences and metadata with `gbToIMG`
 This function takes a folder full of GenBank files, a list of locus tags for your genes of interest, and uses that to construct faux-IMG-formatted metadata that can be used with the rest of the `prettyClusters` toolset.  Note that this function thus effectively replaces `generateNeighbors`.  GenBank files with no annotations will be skipped (if you have a lot of these, consider following my [DIY annotation](https://github.com/g-e-kenney/prettyClusters/wiki/Preparing-data-from-non-IMG-sources-for-prettyClusters#re-annotating-nucleic-acid-sequences) guide), as will GenBank files that do not have any locus tags matching entries on your list of genes of interest.  
