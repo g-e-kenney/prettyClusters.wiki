@@ -33,8 +33,12 @@ for seq_record in SeqIO.parse(input_handle, "genbank") :
             if seq_feature.type=="CDS" :
                 assert len(seq_feature.qualifiers['translation'])==1
                 output_handle.write(">%s\n%s\n" % (
+                   # comment the next line if you are dealing with things that have protein_id but no locus_tag
                    seq_feature.qualifiers['locus_tag'][0],
-                   # seq_record.name, if we wanted to include this, ">%s from %s\n%s\n" % (                                                                                         
+                   # uncomment the next line if you're dealing with things that have protein_id but no locus_tag
+                   # seq_feature.qualifiers['protein_id'][0],
+                   # if we wanted to include record name (probably not, makes names long)
+                   # seq_record.name ">%s from %s\n%s\n" % (                                                                                         
                    seq_feature.qualifiers['translation'][0]))
                 pass
         except:
