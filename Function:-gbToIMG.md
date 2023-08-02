@@ -8,7 +8,7 @@ gbToIMGOutput <- gbToIMG(dataFolder="/user/data/gbfiles", goiListInput = "202101
 This is a fine default, but make sure you adjust your neighborhood size as desired.  I'm not using some of the fancier options here, like specifying starting IDs for the genome, gene, or scaffold (which you might want to do if you plan to combine datasets from separate `gbToIMG` runs.)
 #### Required inputs
 - `dataFolder` Folder path. For folder containing all .gb/.gbk files to be analyzed. 
-- `goiListInput` Filename. For a text file containing a list of genes of interest by the names they are likely to be identified by in their GenBank files (probably locus_tag). Names are provided on single lines, with a header.   
+- `goiListInput` Filename. For a text file containing a list of genes of interest by the names they are likely to be identified by in their GenBank files (probably locus_tag). Names are provided on single lines, _with a header_.   
 - `geneName` Character string. Name of gene family of interest (purely for file naming). 
 #### Advanced options
 - `neighborNum` Integer. Number of neighbors to be provided for each gene of interest. Defaults to 10. 
