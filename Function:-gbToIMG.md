@@ -13,8 +13,8 @@ This is a fine default, but make sure you adjust your neighborhood size as desir
 #### Advanced options
 - `neighborNum` Integer. Number of neighbors to be provided for each gene of interest. Defaults to 10. 
 - `removeDupes` Boolean.  Removes duplicated entries (probably an OK default, unless you have copies of genomes with different annotations that you want evaluated independently.  Defaults to TRUE.
-- `scaffoldGenBase` Integer. Initial value for generating IMG-style faux scaffold IDs (new IDs are generated for each run currently). Defaults to 30000000000.   
-- `genomeGenBase` Integer. Initial value for generating IMG-style faux genome IDs (new IDs are generated for each run currently). Defaults to 40000000000.    
+- `scaffoldGenBase` Integer. Initial value for generating IMG-style faux scaffold IDs and gene_oids (new IDs are generated for each run currently). Defaults to 30000000000 (an order of magnitude bigger than IMG IDs).   
+- `genomeGenBase` Integer. Initial value for generating IMG-style faux genome IDs (new IDs are generated for each run currently). Defaults to 40000000000 (an order of magnitude bigger than IMG IDs).    
 - `includeIPR` Boolean.  Specifies whether or not InterPro family information (if any) should be extracted.  Defaults to FALSE since it's not yet an IMG default.
 #### Output
 - `20210101_gb2img_genE_geneSeqs.fa` File. Fasta-formatted file for the protein sequences of genes of interest with simplified headers containing only the IMG-style gene_oids.
