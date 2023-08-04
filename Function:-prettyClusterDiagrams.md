@@ -29,11 +29,11 @@ Also note that if you are manually specifying colors, the format should be [hex-
 #### Use of `prettyClusterDiagrams`
 A simple run (not *quite* the simplest, since it still requires the user to specify gene family rules in the `annotationGuideFile`.)  Makes some default assumptions - for example, that the data have been through `analyzeNeighbors.`
 ```R
-prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_geneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_neighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", neighborNumber = 10)
+prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_geneMetadata.txt", imgNeighborsFile = "20210101_neighborClusters_genE_neighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", neighborNumber = 10)
 ```
 A slightly fancier run: here we're specifying EFI repnodes (for record keeping), highlighting gene cluster subfamilies, specifying a palette, and adding additional diagrams for each gene cluster subfamily.
 ```R
-prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_repnodeGeneMetadata.txt ", imgNeighborsFile = "20210101_neighborClusters_genE_repnodeNeighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, markClusters = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", subclusterDiagrams = TRUE)
+prettyClusterDiagramsOut <- prettyClusterDiagrams(imgGenesFile = "20210101_neighborClusters_genE_repnodeGeneMetadata.txt", imgNeighborsFile = "20210101_neighborClusters_genE_repnodeNeighborMetadata.txt", annotationGuideFile = "20210101_genE_geneFormat.csv", geneName = "genE", efiRepnodes = TRUE, neighborNumber = 10, markClusters = TRUE, colorType = "fishualize", paletteInput = "Hypsypops_rubicundus", subclusterDiagrams = TRUE)
 ```
 As usual, there are additional fancier options that let you do things like label genes, make diagrams from datasets that haven't been through `analyzeNeighbors`, manually specify gene colors, etc.
 #### Required input.
