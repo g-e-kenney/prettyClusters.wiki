@@ -13,7 +13,7 @@ My more commonly used settings: A fancier run, where we're working with EFI repn
 ```R
 analyzeNeighborsOut <- analyzeNeighbors(imgGenes = "20210101_repnodeTrim_genE_repnodeGenes.txt", imgNeighbors = "20210101_repnodeTrim_genE_repnodeNeighbors.txt", geneName = "genE", efiRepnodes = TRUE, useHypo = TRUE, autoClust = TRUE)	
 ```
-Note that additional advanced options (tweaking the thresholds for identifying protein families and the network settings) are available.  In particular, using a different cutoff for identifying neighborhood types can make a difference - a lower number (0.5-0.65) means more smaller groups, a larger number (0.65-0.8) means fewer, larger groups.
+Note that additional advanced options (tweaking the thresholds for identifying protein families and the network settings) are available.  In particular, using a different cutoff for identifying neighborhood types can make a difference - a lower number (0.5-0.65) means more smaller groups, a larger number (0.65-0.8) means fewer, larger groups.  Along similar lines, you can lower the cutoff for how common a protein family has to be to get counted (picking up potentially relevant families in small sets of gene clusteres, but also picking up more noise), or raise it (making the opposite trade-off).
 #### Required input.
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Can also be the name of the equivalent object from the previous suite member (i.e. neighborPrep, if no EFI repnodes are used). Required.
 - `imgNeighbors` Filename. IMG-formatted metadata file for neighbors of genes of interest. Can also be the name of the equivalent object from the previous suite member (i.e. neighborPrep, if no EFI repnodes are used). Required.
