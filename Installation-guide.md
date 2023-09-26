@@ -63,11 +63,13 @@ BiocManager::install(version = "3.17")
 # installing the non-CRAN packages
 BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
 ```
-Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'll have to install it here (this is why I included `devtools` in the package list).  Note: it's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!:
+Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'll have to install it here (this is why I included `devtools` in the package list):
 ```R
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
-RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try restarting or opening a new project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is removed and reinstalled.
+
+#### Updating
+I do try to keep this package more or less in sync with major changes in [tidyverse](https://www.tidyverse.org/) or other key packages, and I've been trying to fix bugs relatively aggressively.  It's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!  Generally standard R use of `install.packages()` (and `devtools::install_github()` for this package) should suffice. However, an RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try restarting or opening a new RStudio project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is fully removed and reinstalled.
 
 ### blast, mafft, and hmmer
 In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for, either via R commands as below, or via editing your .Renviron file:
