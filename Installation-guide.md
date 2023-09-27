@@ -18,7 +18,7 @@ On Linux, try nproc.
 
 ### R 
 #### Installing R and RStudio
-If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of July 2023, the current version of R is 4.3.1.
+If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of July 2023, the current version of R is 4.3.1.  
 
 If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  
 
@@ -26,24 +26,45 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 ```zsh
 %   xcode-select --install
 ```
+The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc.
 
-NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this  myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R expects.  One hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gcc` (possibly specifically gcc@11) via brew or macports):
+##### gcc, gfortran, and non-Intal macs
+NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on macs.  First, see what your system is actually calling up when it tries to use it:
 ```zsh
-%   ln -s /usr/local/gfortran /opt/R/arm64
+%   gcc --version
+%   gfortran --version
 ```
-You may also want to add the following to `~/.R/Makevars` (if this is in fact where your gfortran is installed):
+If the output for either is something including "Apple clang version [...]", the system is _not_ by default calling the version you installed.  First, try adding the following to your $PATH.  On macOS, you can edit the .zshrc file in your home directory (`cd ~` to get there) to contain the following somewhere (note: correct the `gfortran` location depending on whether you installed via the recommended package or homebrew):
 ```zsh
-FC = /usr/local/gfortran/bin/gfortran
-F77 = /usr/local/gfortran/bin/gfortran
-FLIBS = -L/usr/local/gfortran/lib -lgfortran -lm
+export PATH = "/usr/local/gfortran/bin:/Library/Frameworks/R.framework/Resources:$PATH"
 ```
-During package installation in R, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
+(Or you can just add the directories to whatever $PATH list you already have.) You'll need to reload your .zshrc (`source ~/.zshrc`) and see if the output for the version commands above changes.  If so, excellent.  Check out what gfortran version you see listed; we're going to use this to edit another R configuration file.  There may already be a `.r` directory in your home directory; if so, you can go there (cd ~/.r).  If not, you'll have to make it first with `mkdir` (`mkdir ~/.r`).  In this folder, you want to add a file called `Makevars`. (I usually use emacs, but any text editor is fine). Add the following, but change your actual `gfortran` installation location to whatever's correct on your computer, and update the XX.X.X to match the version reported above.  Take the 2-digit version number and replace the XX in the "VER" line with it.
+```
+VER=-XX
+CC=gcc$(VER)
+CXX=g++$(VER)
+CFLAGS=-mtune=native -g -O2 -Wall -pedantic -Wconversion
+CXXFLAGS=-mtune=native -g -O2 -Wall -pedantic -Wconversion
+FC=/usr/local/gfortran/bin/gfortran
+F77=/usr/local/gfortran/bin/gfortran
+FLIBS=-L/usr/local/gfortran/lib/gcc/x86_64-apple-darwin20/XX.X.X -L/usr/local/gfortran/lib -lgfortran -lm 
+```
+Save that file, close, close RStudio, and re-open it.  Hopefully R and RStudio will draw on the `gfortran` that you installed and not Apple's `clang` implementation, and your packages will compile.
+
+Failing that: a (potentially worse) hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gfortran` via brew or macports):
+```zsh
+%   ln -s /usr/local/gfortran /opt/R/arm64/
+```
+After this, you'll probably still want to edit `Makevars` as described above.  I _think_ symlinking generally shouldn't be necessary at this point, but I'm leaving it here as a legacy note.
+
+##### xz and lzma.h
+Occasionally, during package installation in R on M1/etc. macs, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
 ```zsh
 %   brew install xz
 %   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
 %   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma /opt/R/arm64/include/lzma
 ```
-Note that these hacks may break when, say, you update `gfortran` or `xz` or R/RStudio - hopefully as R for M1 computers matures, we'll get actual solutions.
+Note that these hacks may break when, say, you update `gfortran` or `xz` or possibly R/RStudio - you will need to change any hardcoded symlinks, and version numbers in the Makevars file, and so on.
 
 #### Installing R packages
 Most R packages used in `prettyClusters` are available as precompiled packages on [CRAN](https://cran.r-project.org/); a few are found in other repositories or need to be compiled from source, which is why I suggested installing `gfortran` and XCode and/or rtools.  Note that most of the core tidyverse packages - dplyr, ggplot2, stringr, tibble, tidyr - get used at some point, so I'd suggest installing it all.  
