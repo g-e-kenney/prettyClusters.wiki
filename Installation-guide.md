@@ -1,9 +1,10 @@
 ## making sure that you have everything needed to run `prettyClusters`
-`prettyClusters` is primarily R-based, but it draws on some outside tools.  Getting everything installed before you start is probably a good idea.
+`prettyClusters` is primarily R-based, but it draws on some outside tools.  Getting everything installed before you start is probably a good idea.  Take a look at the TOC at the side of the page (on a desktop view) and you skip past stuff you don't need to revisit.
 
-### A hardware note
+### A hardware note 
 Some tools allow you to specify the number of threads on your CPU are getting used.  
-On macOS, you can use a sysctl command to get this informatl - the "hw.logicalcpu" value is your number of threads.
+
+On macOS, you can use a sysctl command to get this information - the "hw.logicalcpu" value is your number of threads.
 ```zsh
 %      sysctl hw.physicalcpu hw.logicalcpu
 hw.physicalcpu: 8
