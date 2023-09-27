@@ -26,7 +26,7 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 ```zsh
 %   xcode-select --install
 ```
-The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc.
+The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc. (See my notes on installing [other packages](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#blast-mafft-and-hmmer) - they apply here too.)
 
 ##### gcc, gfortran, and non-Intal macs
 NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on macs.  First, see what your system is actually calling up when it tries to use it:
@@ -97,27 +97,24 @@ In `prepNeighbors`, these tools are called when investigating hypothetical prote
 ```R
 Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/MISCELLANEOUS/PATHS/HERE")
 ```
-If you're not sure what directories to add, but you know that mafft or blastp work in the Terminal, check your profile files and see what the PATH variables contain there:
+If you're not sure what directories to add, but you know that mafft or blastp work in the Terminal, check your profile files and see what the PATH variables contain there (or just list your full and probably ugly $PATH):
 ```zsh
 %   more ~/.zshrc
 %   more ~/.bash_profile
+%   echo $PATH
 ```
-You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, but I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html).  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat utilitor on that front too.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and you'll know how/where they got installed, so I suggest downloading the tools from some of the common package systems:
+You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, _but_ I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html), and I'm not sure how well the standalone packages play with R and other tools.  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat utilitor on that front too.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and you'll know how/where they got installed, so I suggest downloading the tools from some of the common package systems:
 
 #### macOS
-If you're a [homebrew](https://brew.sh/) user:
+These days [homebrew](https://brew.sh/) is probably the most common option:
 ```zsh
 %   brew install blast
 %   brew install mafft
 %   brew install hmmer
 ```
-Or if you prefer [macports](https://www.macports.org/):
-```zsh
-%   sudo port install ncbi-blast+
-%   sudo port install mafft
-%   sudo port install hmmer
-``` 
-NOTE: if you are on an M1 or M2 macOS system, for hmmer, you will currently want to follow [these instructions](https://github.com/EddyRivasLab/hmmer#to-download-and-build-the-current-source-code-release) with [these modifications](https://github.com/EddyRivasLab/hmmer/issues/283#issuecomment-1369792267) to the ./configure & make & make install process.
+While [macports](https://www.macports.org/) also works, I'm not going to list commands for it too - if you're already a macports user, you know how to install the relevant packages (`ncbi-blast+`, `mafft`, `hmmer`).
+
+NOTE: if you are on an M1 or M2 macOS system, for `hmmer`, you will currently want to follow [these instructions](https://github.com/EddyRivasLab/hmmer#to-download-and-build-the-current-source-code-release) with [these modifications](https://github.com/EddyRivasLab/hmmer/issues/283#issuecomment-1369792267) to the ./configure & make & make install process.
 
 #### wsl (Ubuntu on Windows)
 Ubuntu apt-based package instructions below; if you use something else, you probably can extrapolate accordingly.
@@ -131,26 +128,16 @@ Ubuntu apt-based package instructions below; if you use something else, you prob
 For extracting data from GenBank formatted files, I use a range of additional tools.  Depending on what you're trying to do, it might be a good idea to use them too.
 
 #### python
-It can be a good idea to use a local install of python rather than the OS version, so that you can control updates.  Homebrew and MacPorts are fine options, and python can be installed as above.
+It can be a good idea to use a local install of python rather than the OS version, which doesn't get updated much, so that you can control updates.  Homebrew and MacPorts (`python311`) are fine options, and python can be installed as above.
 ```zsh
 %   brew install python
 ```
-or
-```zsh
-%   sudo port install python39
-%   sudo port select --set python python39
-%   sudo port select --set python3 python39
-``` 
 
 #### BioPerl
-As with python, it can be good to have a version of perl that is not the MacOS-controlled default, though this is less mission-critical than having an up-to-date python install for most purposes.  You can install it via MacPorts or Homebrew as above (or from other sources like [perlbrew](https://install.perlbrew.pl):
+As with python, it can be good to have a version of perl that is not the MacOS-controlled default, though this is less mission-critical than having an up-to-date python install for most purposes.  You can install it via Homebrew or macports (`perl5`) as above (or from other sources like [perlbrew](https://install.perlbrew.pl):
 ```zsh
 %   brew install perl
 ```
-or
-```zsh
-%   sudo port install perl5
-``` 
 Then install the BioPerl modules. Start by opening up CPAN:
 ```zsh
 %   perl -MCPAN -e shell
@@ -168,15 +155,10 @@ cpan> install CJFIELDS/BioPerl-1.6.924.tar.gz
 ```
 
 #### emboss
-Emboss is helpful when working with self-annotated files (from RAST, prokka, etc.) but is not needed for many workflows. Installable via homebrew:
+Emboss is helpful when working with self-annotated files (from RAST, prokka, etc.) but is not needed for many workflows. Installable via homebrew (`EMBOSS` on macports):
 ```zsh
 %   brew install brewsci/bio/emboss
 ```
-Or via MacPorts:
-```zsh
-%   sudo port install EMBOSS
-```
-
 ### InterProScan
 You will need access to a Linux machine when using InterProScan (or a cluster, which is what I run it on.)  If you're in a situation where you can and must set it up yourself, [install instructions](https://interproscan-docs.readthedocs.io/en/latest/UserDocs.html) are available.
 
