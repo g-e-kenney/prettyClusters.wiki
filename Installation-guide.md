@@ -94,30 +94,46 @@ devtools::install_github("g-e-kenney/prettyClusters")
 I do try to keep this package more or less in sync with major changes in [tidyverse](https://www.tidyverse.org/) or other key packages, and I've been trying to fix bugs relatively aggressively.  It's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!  Generally standard R use of `install.packages()` (and `devtools::install_github()` for this package) should suffice. However, an RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try restarting or opening a new RStudio project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is fully removed and reinstalled.
 
 ### blast, mafft, and hmmer
-In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for, either via R commands as below, or via editing your .Renviron file:
-```R
-Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/MISCELLANEOUS/PATHS/HERE")
-```
-If you're not sure what directories to add, but you know that mafft or blastp work in the Terminal, check your profile files and see what the PATH variables contain there (or just list your full and probably ugly $PATH):
+In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  I've written up some basic guidelines here too.
+#### Managing packages
+It can be convenient to use a package manager instead of separately installing a bunch of individually downloaded programs, and you'll know how/where they got installed, so I suggest downloading the tools from some of the common package systems.
+##### Windows
+On Windows, I'd make sure you've installed [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) (the Windows Subsystem for Linux).  I just use a standard Ubuntu installation for WSL; for that, you can stick with Ubuntu apt-based package instructions.
+##### Linux
+See above - if you're using something other than Windows or macOS you probably already know what kind of package system your OS uses.
+##### macOS
+These days [homebrew](https://brew.sh/) is probably the most common option - [installation instructions here.](https://docs.brew.sh/Installation).  While [macports](https://www.macports.org/) also works, I'm not going to list commands for it too - if you're already a macports user, I'll list the package names and you can install accordingly.
+#### Environment settings
+Note that some RStudio/R/OS/shell combinations don't correctly pass on PATH information so depending on what installation method you use, you might need to update to update the paths that R is looking for. If you're not sure what directories to add, but you know that mafft or blastp work in the Terminal, check your profile files and see what the PATH variables contain there (or just list your full and probably ugly $PATH):
 ```zsh
 %   more ~/.zshrc
 %   more ~/.bash_profile
 %   echo $PATH
 ```
-You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, _but_ I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html), and I'm not sure how well the standalone packages play with R and other tools.  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat utilitor on that front too.  It can be convenient to use a package manager instead of separately installing a bunch of separately downloaded programs, and you'll know how/where they got installed, so I suggest downloading the tools from some of the common package systems:
+You can compare the $PATH reported there to what R(Studio) finds:
+```R
+Sys.getenv("PATH")
+```
+If the R version is missing key things, you can tell it that no really, it needs to look in some additional places, either via R commands as below (replacing the miscellaneous paths with the rest of your $PATH output), or via editing your .Renviron file:
+```R
+Sys.setenv(PATH="/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/YOUR/MISCELLANEOUS/PATHS/HERE")
+```
+If you're on a non-Intel Mac, you'll also want to make sure that any package managers you are using are getting detected (e.g. you would want to make sure that `/opt/homebrew/bin:/opt/homebrew/sbin` are present for homebrew.)
+#### actual package installation
+You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, _but_ I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html), and I'm not sure how well the standalone packages play with R and other tools.  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat utilitor on that front too.  
 
 #### macOS
-These days [homebrew](https://brew.sh/) is probably the most common option:
+For the [homebrew](https://brew.sh/) install, you will want:
 ```zsh
 %   brew install blast
 %   brew install mafft
 %   brew install hmmer
 ```
-While [macports](https://www.macports.org/) also works, I'm not going to list commands for it too - if you're already a macports user, you know how to install the relevant packages (`ncbi-blast+`, `mafft`, `hmmer`).
+They're also on macports (`ncbi-blast+`, `mafft`, `hmmer`).
 
 NOTE: if you are on an M1 or M2 macOS system, for `hmmer`, you will currently want to follow [these instructions](https://github.com/EddyRivasLab/hmmer#to-download-and-build-the-current-source-code-release) with [these modifications](https://github.com/EddyRivasLab/hmmer/issues/283#issuecomment-1369792267) to the ./configure & make & make install process.
 
-#### wsl (Ubuntu on Windows)
+#### wsl (Ubuntu on Windows) & unix/linux
 Ubuntu apt-based package instructions below; if you use something else, you probably can extrapolate accordingly.
 ```zsh
 %   apt install ncbi-blast+
@@ -129,9 +145,13 @@ Ubuntu apt-based package instructions below; if you use something else, you prob
 For extracting data from GenBank formatted files, I use a range of additional tools.  Depending on what you're trying to do, it might be a good idea to use them too.
 
 #### python
-It can be a good idea to use a local install of python rather than the OS version, which doesn't get updated much, so that you can control updates.  Homebrew and MacPorts (`python311`) are fine options, and python can be installed as above.
+It can be a good idea to use a local install of python rather than the OS version, which doesn't get updated much, so that you can control updates.  Homebrew and MacPorts (`python311`) are fine options, and python can be installed as above.  
 ```zsh
 %   brew install python
+```
+And on WSL/unix/linux:
+```zsh
+%   apt install python3
 ```
 
 #### BioPerl
@@ -139,6 +159,11 @@ As with python, it can be good to have a version of perl that is not the MacOS-c
 ```zsh
 %   brew install perl
 ```
+And on WSL/unix/linux:
+```zsh
+%   apt install perl
+```
+
 Then install the BioPerl modules. Start by opening up CPAN:
 ```zsh
 %   perl -MCPAN -e shell
@@ -156,9 +181,13 @@ cpan> install CJFIELDS/BioPerl-1.6.924.tar.gz
 ```
 
 #### emboss
-Emboss is helpful when working with self-annotated files (from RAST, prokka, etc.) but is not needed for many workflows. Installable via homebrew (`EMBOSS` on macports):
+Emboss is occasionally helpful when working with self-annotated files (from RAST, prokka, etc.) but is not needed for many workflows. Installable via homebrew (`EMBOSS` on macports):
 ```zsh
 %   brew install brewsci/bio/emboss
+```
+And on WSL/unix/linux:
+```zsh
+%   apt install emboss
 ```
 ### InterProScan
 You will need access to a Linux machine when using InterProScan (or a cluster, which is what I run it on.)  If you're in a situation where you can and must set it up yourself, [install instructions](https://interproscan-docs.readthedocs.io/en/latest/UserDocs.html) are available.
