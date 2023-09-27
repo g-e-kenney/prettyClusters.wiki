@@ -9,7 +9,8 @@ On macOS, you can use a sysctl command to get this informatl - the "hw.logicalcp
 hw.physicalcpu: 8
 hw.logicalcpu: 16
 ```
-On Windows, going to Task Manager > performance > CPU will give you the number of logical processors, i.e. threads
+On Windows, going to Task Manager > performance > CPU will give you the number of logical processors, i.e. threads.
+
 On Linux, try nproc.
 ```zsh
 %      nproc --all
