@@ -59,7 +59,7 @@ Failing that: a (potentially worse) hack to address this involves linking the ac
 ```
 After this, you'll probably still want to edit `Makevars` as described above.  I _think_ symlinking generally shouldn't be necessary at this point, but I'm leaving it here as a legacy note.
 
-##### xz and lzma.h
+##### xz and lzma.h on non-Intel macs
 Occasionally, during package installation in R on M1/etc. macs, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
 ```zsh
 %   brew install xz
@@ -94,12 +94,12 @@ devtools::install_github("g-e-kenney/prettyClusters")
 #### Updating
 I do try to keep this package more or less in sync with major changes in [tidyverse](https://www.tidyverse.org/) or other key packages, and I've been trying to fix bugs relatively aggressively.  It's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!  Generally standard R use of `install.packages()` (and `devtools::install_github()` for this package) should suffice. However, an RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try restarting or opening a new RStudio project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is fully removed and reinstalled.
 
-### blast, mafft, and hmmer
-In `prepNeighbors`, these tools are called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  I've written up some basic guidelines here too.
+### Installing non-R tools
+In `prepNeighbors`, tools including `blast`, `mafft`, and `hmmer` can be called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  I've written up some basic guidelines here for getting these tools installed in a way that will work well with R & RStudio.  Note that some of these tools have standalone installers, but it's honestly going to be less trouble to install everything via one method (if you need to troubleshoot things, you don't have to do it separately for each tool).
 #### Managing packages
-It can be convenient to use a package manager instead of separately installing a bunch of individually downloaded programs, and you'll know how/where they got installed, so I suggest downloading the tools from some of the common package systems.
+As a result, it can be convenient to use a package manager.  There are some common options these days:
 ##### Windows
-On Windows, I'd make sure you've installed [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) (the Windows Subsystem for Linux).  I just use a standard Ubuntu installation for WSL; for that, you can stick with Ubuntu apt-based package instructions.
+On Windows, I'd make sure you've installed [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) (the Windows Subsystem for Linux).  I just use a standard Ubuntu installation for WSL; when you are using that, you can stick with the built-in apt-based package management system.  I have _not_ tried other non-WSL options, and do not guarantee that they will work.
 ##### Linux
 See above - if you're using something other than Windows or macOS you probably already know what kind of package system your OS uses.
 ##### macOS
