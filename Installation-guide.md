@@ -29,7 +29,7 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 ```
 The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc. (See my notes on installing [other packages](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#blast-mafft-and-hmmer) - they apply here too.)
 
-##### gcc, gfortran, and non-Intal macs
+##### gcc, gfortran, and non-Intel macs
 NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on macs.  First, see what your system is actually calling up when it tries to use it:
 ```zsh
 %   gcc --version
