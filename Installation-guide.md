@@ -123,7 +123,7 @@ If you're on a non-Intel Mac, you'll also want to make sure that any package man
 #### actual package installation
 You can install [blast+](ftp://ftp.ncbi.nlm.nih.gov/blast/executables/blast+/LATEST/) and [mafft](https://mafft.cbrc.jp/alignment/software/) without package managers, _but_ I don't think there's a current option for [hmmer](http://hmmer.org/documentation.html), and I'm not sure how well the standalone packages play with R and other tools.  I haven't tested `prettyClusters` with (bio)conda-based environments, so caveat utilitor on that front too.  
 
-#### macOS
+##### macOS
 For the [homebrew](https://brew.sh/) install, you will want:
 ```zsh
 %   brew install blast
@@ -134,7 +134,7 @@ They're also on macports (`ncbi-blast+`, `mafft`, `hmmer`).
 
 NOTE: if you are on an M1 or M2 macOS system, for `hmmer`, you will currently want to follow [these instructions](https://github.com/EddyRivasLab/hmmer#to-download-and-build-the-current-source-code-release) with [these modifications](https://github.com/EddyRivasLab/hmmer/issues/283#issuecomment-1369792267) to the ./configure & make & make install process.
 
-#### wsl (Ubuntu on Windows) & unix/linux
+##### wsl (Ubuntu on Windows) & unix/linux
 Ubuntu apt-based package instructions below; if you use something else, you probably can extrapolate accordingly.
 ```zsh
 %   apt install ncbi-blast+
