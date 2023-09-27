@@ -53,6 +53,11 @@ FLIBS=-L/usr/local/gfortran/lib/gcc/x86_64-apple-darwin20/XX.X.X -L/usr/local/gf
 ```
 Save that file, close, close RStudio, and re-open it.  Hopefully R and RStudio will draw on the `gfortran` that you installed and not Apple's `clang` implementation, and your packages will compile.
 
+Failing that: there are some reports that adding the FC and FLIBS lines to a Makeconf file located here (where X.X is your R version) works if the Makevars edits don't:
+```zsh
+/Library/Frameworks/R.framework/Versions/X.X-arm64/Resources/etc/Makeconf
+```
+
 Failing that: a (potentially worse) hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gfortran` via brew or macports):
 ```zsh
 %   ln -s /usr/local/gfortran /opt/R/arm64/
