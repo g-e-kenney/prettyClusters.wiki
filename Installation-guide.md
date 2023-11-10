@@ -21,16 +21,16 @@ On Linux, try nproc.
 ### R 
 #### Installing R and RStudio
 If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of July 2023, the current version of R is 4.3.1.  
-
+##### On Windows
 If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  If you are on windows, you may also need to install [git](https://git-scm.com/) separately before using r_tools; some users have had issues using `devtools::install_github` without it.
-
+##### On macOS
 If you are on MacOS, make sure you have XCode installed, and install [gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) and [XQuartz](https://www.xquartz.org/).  The first two are going to be necessary for building packages from source, and XQuartz is necessary for graphics in some R packages.  If you aren't sure you have XCode installed, run the following in Terminal and it'll either tell you it is installed or install itself:
 ```zsh
 %   xcode-select --install
 ```
 The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc. (See my notes on installing [other packages](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#blast-mafft-and-hmmer) - they apply here too.)
 
-##### gcc, gfortran, and non-Intel macs
+###### gcc, gfortran, and non-Intel macs
 NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on modern macs.  First, see what your system is actually calling up when it tries to use it:
 ```zsh
 %   gcc --version
@@ -64,7 +64,7 @@ Failing that: a (potentially worse) hack to address this involves linking the ac
 ```
 After this, you'll probably still want to edit `Makevars` as described above.  I _think_ symlinking generally shouldn't be necessary at this point, but I'm leaving it here as a legacy note.
 
-##### xz and lzma.h on non-Intel macs
+###### xz and lzma.h on non-Intel macs
 Occasionally, during package installation in R on M1/etc. macs, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
 ```zsh
 %   brew install xz
