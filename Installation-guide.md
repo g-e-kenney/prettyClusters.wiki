@@ -22,7 +22,7 @@ On Linux, try nproc.
 #### Installing R and RStudio
 If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of July 2023, the current version of R is 4.3.1.  
 
-If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  
+If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  If you are on windows, you may also need to install [git](https://git-scm.com/) separately before using r_tools; some users have had issues using `devtools::install_github` without it.
 
 If you are on MacOS, make sure you have XCode installed, and install [gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) and [XQuartz](https://www.xquartz.org/).  The first two are going to be necessary for building packages from source, and XQuartz is necessary for graphics in some R packages.  If you aren't sure you have XCode installed, run the following in Terminal and it'll either tell you it is installed or install itself:
 ```zsh
@@ -31,7 +31,7 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc. (See my notes on installing [other packages](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#blast-mafft-and-hmmer) - they apply here too.)
 
 ##### gcc, gfortran, and non-Intel macs
-NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on macs.  First, see what your system is actually calling up when it tries to use it:
+NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on modern macs.  First, see what your system is actually calling up when it tries to use it:
 ```zsh
 %   gcc --version
 %   gfortran --version
@@ -40,7 +40,7 @@ If the output for either is something including "Apple clang version [...]", the
 ```zsh
 export PATH = "/usr/local/gfortran/bin:/Library/Frameworks/R.framework/Resources:$PATH"
 ```
-(Or you can just add the directories to whatever $PATH list you already have.) You'll need to reload your .zshrc (`source ~/.zshrc`) and see if the output for the version commands above changes.  If so, excellent.  Check out what gfortran version you see listed; we're going to use this to edit another R configuration file.  There may already be a `.r` directory in your home directory; if so, you can go there (cd ~/.r).  If not, you'll have to make it first with `mkdir` (`mkdir ~/.r`).  In this folder, you want to add a file called `Makevars`. (I usually use emacs, but any text editor is fine). Add the following, but change your actual `gfortran` installation location to whatever's correct on your computer, and update the XX.X.X to match the version reported above.  Take the 2-digit version number and replace the XX in the "VER" line with it.
+(Or you can just add the directories to whatever $PATH list you already have.) You'll need to reload your .zshrc (`source ~/.zshrc`, or the equivalent for your .bashrc or whatever) and see if the output for the version commands above changes.  If so, excellent.  Check out what gfortran version you see listed; we're going to use this to edit another R configuration file.  There may already be a `.r` directory in your home directory; if so, you can go there (cd ~/.r).  If not, you'll have to make it first with `mkdir` (`mkdir ~/.r`).  In this folder, you want to add a file called `Makevars`. (I usually use emacs, but any text editor is fine). Add the following, but change your actual `gfortran` installation location to whatever's correct on your computer, and update the XX.X.X to match the version reported above.  Take the 2-digit version number and replace the XX in the "VER" line with it.
 ```
 VER=-XX
 CC=gcc$(VER)
