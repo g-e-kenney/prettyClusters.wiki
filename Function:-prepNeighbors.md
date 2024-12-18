@@ -48,15 +48,22 @@ These must be provided for all runs.
 - `20210101_neighborTrim_genE_geneSeqs.fa` File. FASTA-formatted set of amino acid sequences, trimmed to match the updated gene list.
 - `20210101_neighborTrim_genE_neighborSeqs.fa` File. FASTA-formatted set of amino acid sequences, trimmed to match the updated neighbor list.  
 #### Additional output
-##### When hypothetical protein families are assigned
+##### When hypothetical protein families are assigned by tidygraph
 - `20210101_neighborHypothetical_genE_hypoSeqs.fa` File. FASTA file containing amino acid sequences of all putative hypothetical proteins
 - `20210101_neighborHypothetical_genE_blastFile.txt` File. All-by-all BLAST results for hypothetical sequences in a tab-delimited format
-- `20210101_neighborHypothetical_genE_clusterList.txt` File. Tab-delimited text file with two columns listing the gene_oid of every hypothetical protein and its cluster group (entered in the annotation as a "Hypofam" family.)
-##### When tidygraph is used to assign families
-- `20210101_neighborHypothetical_genE_networkFull_xx.pdf` File. "xx" is the percent ID cutoff. Vector image (PDF) of full network, with the gene of interest highlighted (if applicable)
-- `20210101_neighborHypothetical_genE_networkClusters_xx.pdf` File. Vector image of tidygraph network at the percent ID cutoff of "xx" with small clusters removed. Proteins that are also genes of interest show up in red (happens when some or all genes of interest are hypothetical proteins.)
-- `20210101_neighborHypothetical_genE_tgCluster_x.fa` File. In subfolder with other equivalent files. FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster.  "x" is the cluster number. 
-- `20210101_neighborHypothetical_genE_tgCluster_x_mafft.fa` File. In subfolder with other equivalent files.  FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster, MAFFT-aligned.  "x" is the cluster number. 
+- `20210101_neighborHypothetical_genE_clusterList.txt` File. Tab-delimited text file with two columns listing the gene_oid of every hypothetical protein and its cluster group (entered in the annotation as a "Hypofam" family in a "Hypofam" column.)
+- `20210101_neighborHypothetical_genE_networkFull_xx.pdf` File. "xx" is the percent ID cutoff. Vector image (PDF) of full network, with the gene of interest highlighted in red (if they are unannotated)
+- `20210101_neighborHypothetical_genE_networkClusters_xx.pdf` File. Vector image of tidygraph network at the percent ID cutoff of "xx" with small clusters and unclustered nodes removed.
+- `20210101_neighborHypothetical_genE_tgCluster_x.fa` File. In `hypoClusters` subfolder with other equivalent files. FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster.  "x" is the cluster number. 
+- `20210101_neighborHypothetical_genE_tgCluster_x_mafft.fa` File. In `hypoClusters` subfolder with other equivalent files.  FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster, MAFFT-aligned.  "x" is the cluster number. 
+##### When peptide families are assigned using tidygraph
+- `20210101_neighborHypothetical_genE_pepSeqs.fa` File. FASTA file containing amino acid sequences of all putative hypothetical proteins
+- `20210101_neighborHypothetical_genE_pepBlast.txt` File. All-by-all BLAST results for hypothetical sequences in a tab-delimited format
+- `20210101_neighborHypothetical_genE_pepClusterList.txt` File. Tab-delimited text file with two columns listing the gene_oid of every hypothetical protein and its cluster group (entered in the annotation as a "Pepfam" family in the "Hypofam" column.)
+- `20210101_neighborHypothetical_genE_pepNetworkFull_xx.pdf` File. "xx" is the percent ID cutoff. Vector image (PDF) of full network, with the gene of interest highlighted in red (if they are unannotated)
+- `20210101_neighborHypothetical_genE_pepNetworkClusters_xx.pdf` File. Vector image of tidygraph network at the percent ID cutoff of "xx" with small clusters and unclustered nodes removed.
+- `20210101_neighborHypothetical_genE_tgCluster_x.fa` File. In `pepClusters` subfolder with other equivalent files. FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster.  "x" is the cluster number. 
+- `20210101_neighborHypothetical_genE_tgCluster_x_mafft.fa` File. In `pepClusters` subfolder with other equivalent files.  FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster, MAFFT-aligned.  "x" is the cluster number. 
 ##### When pvclust is used to assign families
 Note: likely to be deprecated.
 - `20210101_neighborHypothetical_genE_pvClustFile.txt` File. Cluster information in text file format.
