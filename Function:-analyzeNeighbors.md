@@ -47,5 +47,6 @@ Note that additional advanced options (tweaking the thresholds for identifying p
 - `20210101_neighborClusters_genE_networkFile.txt` File. PDF with node/edge information for tidygraph network (can be imported into Cytoscape), if applicable.
 - `20210101_neighborClusters_genE_networkFigureFile.pdf` File. PDF with tidygraph-generated network representing genome neighborhood similarity, if applicable.
 ##### pvClust-related output 
+Likely to be deprecated soon.
 - `20210101_neighborClusters_genE_pvClust.txt` File. Text file with pvclust assignments, if applicable.
 - `20210101_neighborClusters_genE_pvClustTree.pdf` File. PDF with pvClust tree and identified clusters, if applicable.
