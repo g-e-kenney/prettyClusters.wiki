@@ -1,12 +1,14 @@
 ## Why `prettyClusters`?
 Because there weren't any tools that did quite what I needed them to do:
 - Export diagrams of gene clusters as a vector (not bitmap!) file suitable for figure layout.
-- Export diagrams with multiple gene clusters with the same relative scale.
+- Export diagrams with multiple gene clusters with the same relative scale for publication (and control coloring).
 - Import gene metadata from the JGI's [IMG database](https://img.jgi.doe.gov/index.html), which has many genomes, metagenomes, and so on that are absent from NCBI's NR database (and UniProt), or that are present but poorly annotated in databases like NCBI/WGS.  
-- Handle hypothetical and predicted proteins helpfully (i.e. by identifying new groups of hypothetical proteins that frequently appear in the genomic neighborhoods of interest).
+- Handle hypothetical and predicted proteins helpfully (i.e. by identifying new groups of hypothetical proteins that frequently appear in the genomic neighborhoods of interest), along with vaguely annotated superfamilies.
 - Integrate into workflows using sequence similarity networks generated via the [EFI-EST toolset](https://efi.igb.illinois.edu/efi-est/).
-- Interrogate similarity of genomic neighborhoods without relying on the sequence similarity of genes of interest - I did not want to have to make the assumption that sequence similarity and gene cluster similarity necessarily track, since that's not always a sound assumption.
-- Interrogate genomic neighborhoods without relying on antiSMASH predictions or similarity to known genome neighborhoods - a point of distinction between this tool and [BiG-SCAPE](https://github.com/medema-group/BiG-SCAPE). 
+- Interrogate similarity of genomic neighborhoods without relying on the sequence similarity of genes of interest (which doesn't always track pathway similarity well) - sorry, EFI-GNT.
+- Interrogate genomic neighborhoods without relying on antiSMASH predictions or similarity to known genome neighborhoods - or even a known neighborhood type
+
+(A number of tools have sprung up since the 2020-2021 versions of `prettyClusters` - and its spreadsheets-of-doom ancestors - but particularly when it comes to handling hypothetical proteins and weird/unknown pathways, there are still datasets I think it's particularly useful for.)
 
 ## The `prettyClusters` toolset
 The wiki entries contain a more detailed description of the use of specific functions.
