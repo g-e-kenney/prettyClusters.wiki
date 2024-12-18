@@ -1,6 +1,10 @@
 ## Why not fix them?
 These are a few common issues that aren't (quite) bugs, or that are bugs that are outside of my control.  I am unlikely to be able to fully fix these issues at the moment, but I do have workarounds.
 
+## Installation complications
+- There may still be installation complications for people on Apple Silicon Macs.  I've highlighted a few in the [installation guide](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide) as people have reported them, and as I've gotten a chance to try things out myself.  
+- I don't anticipate quite the same level of problems for Windows 10 vs. Windows 11, but I also don't have a PC new enough to test any Windows 11-specific WSL issues. However, use of non-WSL `mafft` and `blast` installs on Windows isn't built-in and may not work; it's a low priority, so use of WSL packages is recommended.
+
 ## "EOF within quoted string" error in `prepNeighbors` (or later)
 Detailed error:
 ```R
@@ -40,3 +44,12 @@ Error in switch(seqtype, bp = DNAString(chars), aa = AAString(chars),  :
   EXPR must be a length 1 vector
 ```
 I've seen this when the name of the locus does not match the accession; this does not always cause crashes, but if it does, try changing the name of the locus (in the first line of the .gb file, not locus_tags) to match the accession.
+
+## Other known limitations
+Most of these aren't bugs, quite - they're issues you may run into that have to do with input data, approaches, etc.
+
+- Auto-annotation in `prettyClusterDiagrams` may miss genes if their initial family categorization (or ORF-finding, particularly for small genes like RiPP precursors) was poor!  This is doubly the case for GenBank-derived files (use of `incorpIprScan` can improve annotation, but not ORF-finding).  If this is a big problem for your genome neighborhoods, you can consider manually updating problem genes (adding metadata lines and amino acid sequences, which I know is terrible) or re-annotating your sequences ([reannotated data](https://github.com/g-e-kenney/prettyClusters/wiki/Preparing-data-from-non-IMG-sources-for-prettyClusters#re-annotating-nucleic-acid-sequences) can be reintegrated into a `prettyClusters` workflow.)
+- Generation of hypothetical protein and genome neighborhood clusters is approximate and sensitive to user-supplied cutoffs, to distance/clustering methods, to overrepresentation of closely related gene clusters, and to the conservation of genes outside of the gene cluster limits. There are limited ways around these problems, and they come with their own compromises.  (Overrepresentation at least can be dealt with using representative sequences chosen via [EFI-EST](https://efi.igb.illinois.edu/efi-est/) (repnodes) or [CD-HIT](https://github.com/weizhongli/cdhit).)
+- Forward- and reverse-facing genes are on the same vertical level in `prettyClusterDiagrams`. I personally find it visually clearer to have forward genes above the line and reverse genes below, but will need to probably do a bunch more digging into [gggenes](https://github.com/wilkox/gggenes) and [ggplot2](https://github.com/tidyverse/ggplot2) to figure out if/how I can make it happen.
+- Distance between genes of interest and their neighbors is not taken into account.  I have done some analyses using weighted distances rather than binary present/absent values; it is not clear they've added much more info than the binary value-based analyses, and they're more complicated to run.  Could revisit?
+- Similarly, number of genes from a given family is not taken into account. Some families are much more specific while others are more like superfamilies, and weighting abundance of a given family by copy number alone can thus be misleading (I've seen this in some BGC families.) But it's something I should probably revisit and benchmark with some bigger datasets.
