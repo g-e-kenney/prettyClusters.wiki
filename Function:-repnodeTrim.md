@@ -9,13 +9,13 @@ repnodeTrimOut <- repnodeTrim(imgGenes = "20210101_neighborTrim_genE_genes.txt",
 ```
 Note that if you use this, you'll want to specify whether downstream analyses use repnodes or not (this is an option in all functions)!  Also, even when working with the full dataset, you'll want to use the metadata from this file, since you'll be able to map it back onto your SSNs.  
 #### Required input
-- `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Required.
-- `imgNeighbors` Filename. IMG-formatted metadata file for neighbors of genes of interest. Required.
-- `geneSeqs` Filename. FASTA-formatted sequence file for genes of interest. Required.
-- `neighborSeqs` Filename. FASTA-formatted sequence file for neighbors of genes of interest. Required.
+- `imgGenes` Filename. IMG-formatted metadata file for genes of interest (generally `prepNeighbors` output). Required.
+- `imgNeighbors` Filename. IMG-formatted metadata file for neighbors of genes of interest (generally `prepNeighbors` output). Required.
+- `geneSeqs` Filename. FASTA-formatted sequence file for genes of interest (generally `prepNeighbors` output). Required.
+- `neighborSeqs` Filename. FASTA-formatted sequence file for neighbors of genes of interest (generally `prepNeighbors` output). Required.
 - `geneName` Text. the name of your gene family of interest - used for filenames and figure labels. Required.
-- `efiFullMetadata` Filename. The node metadata file, exported for the full network from Cytoscape. Note for large networks: Layout and visualization of the network is not necessary to export this file!  Required.
-- `efiFinalMetadata` Filename.  A second node metadata file, exported from the network at the appropriate repnode cutoff. Required.
+- `efiFullMetadata` Filename. The node metadata file for the EFI-EST SSN, exported for the full network from Cytoscape (.csv format).  Note for large networks: Layout and visualization of the network is not necessary to export this file!  Required.
+- `efiFinalMetadata` Filename.  A second node metadata file for the EFI-EST SSN, exported from Cytoscape for the network at the appropriate repnode cutoff (.csv format). Required.
 #### Output
 - `20210101_repnodeTrim_genE_imgGenes.txt` File. Tab-delimited table, contains metadata for all input genes, but with EFI and repnode IDs added.
 - `20210101_repnodeTrim_genE_imgNeighbors.txt` File. Tab-delimited table, contains metadata for all input neighbors, but with EFI and repnode ID for the associated genes of interest added.
