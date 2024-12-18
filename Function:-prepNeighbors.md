@@ -18,7 +18,7 @@ Additional advanced settings are available!
 These must be provided for all runs.
 - `imgGenes` Filename. IMG-formatted metadata file for genes of interest. Required.
 - `imgNeighbors` Filename. IMG-formatted metadata file for neighbors of genes of interest. Required.
-- `geneSeqs` Filename. FASTA-formatted sequence file for genes of interest. Required.
+- `geneSeqs` Filename. FASTA-formatted sequence file for genes of interest. Required.  The version of this file created by `generateNeighbors` trims sequence names down to the gene_oid and can be used for input - annotations in FASTA names occasionally produce errors.
 - `neighborSeqs` Filename. FASTA-formatted sequence file for neighbors of genes of interest. Required.
 - `neighborsContext` Filename. File generated in `generateNeighbors` that ties the metadata of the neighbors to the gene_oids and scaffold IDs of the original genes of interest.  Required.
 - `geneName` Text. the name of your gene family of interest - used for filenames and figure labels. Required.
@@ -34,12 +34,13 @@ These must be provided for all runs.
 - `neighborThreshold` Number. (0-1.00). Fraction of gene clusters in which a protein family must occur to be included in further analyses.  Broadly, used to determine how widely the net for subsets of hypothetical proteins is cast. Defaults to 0.025 (2.5%).
 - `clustMethod` Text. The name of the package to be used to identify clusters of similar hypothetical proteins. [Tidygraph](https://github.com/thomasp85/tidygraph) and pvclust are the current options, with the former currently suggested. Defaults to "tidygraph".
 - `pidCutoff` Number. (0-100). BLAST %ID cutoff to be used for edge generation when analyzing protein families using tidygraph. Defaults to 35 (35% ID).
-- `pepScreen` Boolean. Specifies whether or not to assign families to all proteins below a size cutoff regardless of annotation.  Defaults to FALSE.
+- `pepScreen` Boolean. Specifies whether or not to assign provisional families to all proteins below a size cutoff regardless of annotation status.  Defaults to FALSE.
 - `pepMax` Number. Specifies the size cutoff (aa) for pepScreen - increase with caution on large datasets, since this uses an all-by-all blast.  Defaults to 150.
+- `matchLength` Number (0-1). BLAST matches need to above this fraction of of the length of the smaller seq. Defaults to .65; can be appropriate to use a lower cutoff when working with things like RiPP precursor peptides, where some regions are expected to have significant sequence diversity.
 - `alnClust` Boolean. Specifies whether or not to make MAFFT multiple sequence alignments for hypothetical protein or peptide families.  Defaults to FALSE.
 - `hmmClust` Boolean. NOT IMPLEMENTED YET. Specifies whether or not to make an HMM for protein or peptide families using a randomly selected subset of sequences.  Defaults to FALSE.
-- `alphaVal` Number. (0.0-1.0). Alpha value cutoff for analyzing pvClust data.  Defaults to 0.95.
-- `bootStrap` Number. Bootstrap number for pvClust.  Can be fairly computationally intensive: 100 is a good starting point for small datasets (e.g. 100 genes of interest, 5 genes on either size), and 10 for larger (500 genes of interest or more, 10+ genes in either direction.)  Defaults to 10.
+- `alphaVal` Number. (0.0-1.0). Alpha value cutoff for analyzing pvClust data (likely to be deprecated).  Defaults to 0.95. 
+- `bootStrap` Number. Bootstrap number for pvClust (likely to be deprecated).  Can be fairly computationally intensive: 100 is a good starting point for small datasets (e.g. 100 genes of interest, 5 genes on either size), and 10 for larger (500 genes of interest or more, 10+ genes in either direction.)  Defaults to 10.
 #### Output for next function
 - `20210101_neighborTrim_genE_genes.txt` File. IMG-formatted tab-delimited metadata text file of genes of interest with genes from short contigs removed.
 - `20210101_neighborTrim_genE_neighbors.txt` File. IMG-formatted tab-delimited metadata text file of neighbors of genes of interest with genes from short contigs or from incorrect scaffolds. Contains Hypofam annotations if neighborHypothetical was run.
@@ -53,10 +54,11 @@ These must be provided for all runs.
 - `20210101_neighborHypothetical_genE_clusterList.txt` File. Tab-delimited text file with two columns listing the gene_oid of every hypothetical protein and its cluster group (entered in the annotation as a "Hypofam" family.)
 ##### When tidygraph is used to assign families
 - `20210101_neighborHypothetical_genE_networkFull_xx.pdf` File. "xx" is the percent ID cutoff. Vector image (PDF) of full network, with the gene of interest highlighted (if applicable)
-- `20210101_neighborHypothetical_genE_networkClusters_xx.pdf` File. Vector image of tidygraph network at the percent ID cutoff of "xx" with small clusters removed.
+- `20210101_neighborHypothetical_genE_networkClusters_xx.pdf` File. Vector image of tidygraph network at the percent ID cutoff of "xx" with small clusters removed. Proteins that are also genes of interest show up in red (happens when some or all genes of interest are hypothetical proteins.)
 - `20210101_neighborHypothetical_genE_tgCluster_x.fa` File. In subfolder with other equivalent files. FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster.  "x" is the cluster number. 
 - `20210101_neighborHypothetical_genE_tgCluster_x_mafft.fa` File. In subfolder with other equivalent files.  FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster, MAFFT-aligned.  "x" is the cluster number. 
 ##### When pvclust is used to assign families
+Note: likely to be deprecated.
 - `20210101_neighborHypothetical_genE_pvClustFile.txt` File. Cluster information in text file format.
 - `20210101_neighborHypothetical_genE_pvClustTree.pdf` File. Image of pvclust tree at final alpha value cutoff, as a .pdf file.
 - `20210101_neighborHypothetical_genE_pvCluster_x.fa` File. In subfolder with other equivalent files. FASTA file containing amino acid sequences of members of a specific hypothetical protein cluster. "x" is the cluster number. 
