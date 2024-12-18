@@ -20,7 +20,7 @@ On Linux, try nproc.
 
 ### R 
 #### Installing R and RStudio
-If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of July 2023, the current version of R is 4.3.1.  
+If you haven't already, install first [R](https://www.r-project.org/) and then - if desired - the [RStudio IDE](https://www.rstudio.com/products/rstudio/download/) and set up as required for your OS.  Note: as of December 2024, the current version of R is 4.4.2.  
 ##### On Windows
 If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  If you are on windows, you may also need to install [git](https://git-scm.com/) separately before using r_tools; some users have had issues using `devtools::install_github` without it.
 ##### On macOS
@@ -28,19 +28,19 @@ If you are on MacOS, make sure you have XCode installed, and install [gfortran](
 ```zsh
 %   xcode-select --install
 ```
-The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc. (See my notes on installing [other packages](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#blast-mafft-and-hmmer) - they apply here too.)
+The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc. (See my notes on installing [other packages](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#blast-mafft-and-hmmer) - they apply here too.)  At this stage, you can skip over the next two troubleshooting sections and proceed with [R package](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#installing-r-packages) installation and installing [non-R tools](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#installing-non-r-tools), _unless_ you get errors mentioning gcc, gfortran, xz, or lzma.h when trying to install/run R packages.  
 
 ###### gcc, gfortran, and non-Intel macs
-NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  If you are not running R/RStudio in Rosetta 2 mode, you may run into some fun and exciting problems.  I've only just gotten a computer where I can test this myself, so caveat utilitor! However, based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on modern macs.  First, see what your system is actually calling up when it tries to use it:
+NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  While issues when running R/RStudio in native mode are less frequent these days, they're not all gone.  One common one: based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on modern macs.  First, see what your system is actually calling up when it tries to use it:
 ```zsh
 %   gcc --version
 %   gfortran --version
 ```
-If the output for either is something including "Apple clang version [...]", the system is _not_ by default calling the version you installed.  First, try adding the following to your $PATH.  On macOS, you can edit the .zshrc file in your home directory (`cd ~` to get there) to contain the following somewhere (note: correct the `gfortran` location depending on whether you installed via the recommended package or homebrew):
+If the output for either is something including "Apple clang version [...]", the system is _not_ by default calling the version you installed.  First, try adding its location to your `$PATH`.  On macOS, you can edit the `.zshrc` file in your home directory (`cd ~` to get there) to contain the following somewhere (note: correct the `gfortran` location depending on whether you installed via the recommended package or homebrew, and whether you're on an Intel or Apple Silicon computer):
 ```zsh
 export PATH = "/usr/local/gfortran/bin:/Library/Frameworks/R.framework/Resources:$PATH"
 ```
-(Or you can just add the directories to whatever $PATH list you already have.) You'll need to reload your .zshrc (`source ~/.zshrc`, or the equivalent for your .bashrc or whatever) and see if the output for the version commands above changes.  If so, excellent.  Check out what gfortran version you see listed; we're going to use this to edit another R configuration file.  There may already be a `.r` directory in your home directory; if so, you can go there (cd ~/.r).  If not, you'll have to make it first with `mkdir` (`mkdir ~/.r`).  In this folder, you want to add a file called `Makevars`. (I usually use emacs, but any text editor is fine). Add the following, but change your actual `gfortran` installation location to whatever's correct on your computer, and update the XX.X.X to match the version reported above.  Take the 2-digit version number and replace the XX in the "VER" line with it.
+(Or you can just add the directories to whatever $PATH list you already have.) You'll need to reload your .zshrc (`source ~/.zshrc`, or the equivalent for your .bashrc or whatever) and see if the output for the version commands above changes.  If so, excellent.  Check out what gfortran version you see listed; we're going to use this to edit another R configuration file.  There may already be a `.r` directory in your home directory; if so, you can go there (`cd ~/.r`).  If not, you'll have to make it first with `mkdir` (`mkdir ~/.r`).  In this folder, you want to add a file called `Makevars`. (I usually use emacs, but any text editor is fine). Add the following, but change your actual `gfortran` installation location to whatever's correct on your computer, and update the XX.X.X to match the version reported above.  Take the 2-digit version number and replace the XX in the "VER" line with it.
 ```
 VER=-XX
 CC=gcc$(VER)
@@ -58,14 +58,14 @@ Failing that: there are some reports that adding the FC and FLIBS lines to a Mak
 /Library/Frameworks/R.framework/Versions/X.X-arm64/Resources/etc/Makeconf
 ```
 
-Failing that: a (potentially worse) hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gfortran` via brew or macports):
+Failing _that_: a (potentially worse) hack to address this involves linking the actual `gfortran` location to the place R will look for it (note: this assumes you installed the [ARM64 gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) from GitHub; change the source directory if you installed `gfortran` via brew or macports):
 ```zsh
 %   ln -s /usr/local/gfortran /opt/R/arm64/
 ```
-After this, you'll probably still want to edit `Makevars` as described above.  I _think_ symlinking generally shouldn't be necessary at this point, but I'm leaving it here as a legacy note.
+After this, you'll probably still want to edit `Makevars` as described above.  I haven't heard anyone reporting needing to resort to this recently, but I'm leaving it here as a legacy note.
 
 ###### xz and lzma.h on non-Intel macs
-Occasionally, during package installation in R on M1/etc. macs, some tools cannot locate a file called `lzma.h` when installing certain packages.  For this, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
+Occasionally, during package installation in R on M1/etc. macs, some tools cannot locate a file called `lzma.h` when installing certain packages.  If you get an error mentioning this file, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent (Apple Silicon) homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
 ```zsh
 %   brew install xz
 %   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
@@ -84,20 +84,20 @@ install.packages(c("fishualize", "ghibli", "lisa", "nord", "rtist", "scico", "we
 ```
 Some packages are instead found on the biology-focused Bioconductor repository.  To ensure that the latter can be installed, make sure you've installed BiocManager first (you can check on the current version available and its compatibility with your installed version of R [here](https://www.bioconductor.org/install/).):
 ```R
-# installing BiocManager
-if (!requireNamespace("BiocManager", quietly = TRUE))
+# installing BiocManager (v 3.20 to go with R 4.4.x)
+if (!require("BiocManager", quietly = TRUE))
     install.packages("BiocManager")
-BiocManager::install(version = "3.17")
+BiocManager::install(version = "3.20")
 # installing the non-CRAN packages
 BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
 ```
-Finally, `prettyClusters` isn't legit enough to be in a repository yet, so you'll have to install it here (this is why I included `devtools` in the package list):
+Finally, `prettyClusters` isn't legit enough to be in CRAN/Bioconductor yet, so you'll have to install it here (this is why I included `devtools` in the package list):
 ```R
 devtools::install_github("g-e-kenney/prettyClusters")
 ```
 
 #### Updating
-I do try to keep this package more or less in sync with major changes in [tidyverse](https://www.tidyverse.org/) or other key packages, and I've been trying to fix bugs relatively aggressively.  It's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!  Generally standard R use of `install.packages()` (and `devtools::install_github()` for this package) should suffice. However, an RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try restarting or opening a new RStudio project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is fully removed and reinstalled.
+I do try to keep this package more or less in sync with major changes in [tidyverse](https://www.tidyverse.org/) or other key packages, and I've been trying to fix bugs regularly.  It's worth re-installing if my main repository page says there is an update or if you haven't used this tool in a while - I might well have updated something useful!  Generally standard R use of `install.packages()` (and `devtools::install_github()` for this package) should suffice. However, an RStudio caveat: if it doesn't seem to be correctly using a newer version of a package, try restarting or opening a new RStudio project. I've occasionally run into weird RStudio issues where cached versions of functions remain even when a package is fully removed and reinstalled.
 
 ### Installing non-R tools
 In `prepNeighbors`, tools including `blast`, `mafft`, and `hmmer` can be called when investigating hypothetical protein subgroups. However, they are not R packages and need to be installed separately.  I've written up some basic guidelines here for getting these tools installed in a way that will work well with R & RStudio.  Note that some of these tools have standalone installers, but it's honestly going to be less trouble to install everything via one method (if you need to troubleshoot things, you don't have to do it separately for each tool).
@@ -137,7 +137,7 @@ For the [homebrew](https://brew.sh/) install, you will want:
 ```
 They're also on macports (`ncbi-blast+`, `mafft`, `hmmer`).
 
-NOTE: if you are on an M1 or M2 macOS system, for `hmmer`, you will currently want to follow [these instructions](https://github.com/EddyRivasLab/hmmer#to-download-and-build-the-current-source-code-release) with [these modifications](https://github.com/EddyRivasLab/hmmer/issues/283#issuecomment-1369792267) to the ./configure & make & make install process.
+NOTE: older versions of HMMER required additional futzing to work on Apple Silicon machines, but ARM's supported since v3.4, so using rosetta2 is not necessary anymore.
 
 ##### wsl (Ubuntu on Windows) & unix/linux
 Ubuntu apt-based package instructions below; if you use something else, you probably can extrapolate accordingly.
@@ -147,8 +147,8 @@ Ubuntu apt-based package instructions below; if you use something else, you prob
 %   apt install hmmer
 ```
 
-### Additional tools for working with UniProt, EMBL, and GenBank files:
-For extracting data from GenBank formatted files, I use a range of additional tools.  Depending on what you're trying to do, it might be a good idea to use them too.
+### Additional tools for working with UniProt, EMBL, GenBank, and Cytoscape/network files:
+For extracting data from GenBank formatted files, I use a range of additional tools.  Depending on what you're trying to do, it _might_ be a good idea to use them too.
 
 #### python
 It can be a good idea to use a local install of python rather than the OS version, which doesn't get updated much, so that you can control updates.  Homebrew and MacPorts (`python311`) are fine options, and python can be installed as above.  
@@ -201,5 +201,5 @@ You will need access to a Linux machine when using InterProScan (or a cluster, w
 ### Cytoscape
 If you are working with datasets where you have run EFI-EST analyses, or if you want to view the neighborhood network, you may want to [download Cytoscape](https://cytoscape.org/) - it's cross-platform and Java-based.  (It's also a huge memory hog - run on whatever you can find that has the most memory.)
 
-### EFI-EST
+#### EFI-EST
 If you want to generate sequence similarity networks for your genes of interest, the [EFI-EST](https://efi.igb.illinois.edu/efi-est/) webtool is the current standard.  Use of EFI-EST is its own topic, and they have a lot of [great resources](https://efi.igb.illinois.edu/training/).  For the purposes of `prettyClusters` usage, you'll want to submit a fasta file of your genes of interest via Option C (user fasta file), making sure that "Read FASTA headers" is _not_ selected (it looks for UniProt protein IDs and will become very sad when it finds only IMG ones).
