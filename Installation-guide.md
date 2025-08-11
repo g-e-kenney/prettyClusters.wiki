@@ -91,6 +91,8 @@ BiocManager::install(version = "3.20")
 # installing the non-CRAN packages
 BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
 ```
+NOTE: `genbankr` is deprecated in BiocManager 3.21.  If you are not going to be importing GenBank formatted genomes, this is irrelevant to you and you can go ahead with a standard installation.  If you will be (i.e. you will be using [gb2ToMG](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-gbToIMG):  for now, stick with R 4.4.x and BiocManager 3.20, but a fix is in the works. 
+
 Finally, `prettyClusters` isn't legit enough to be in CRAN/Bioconductor yet, so you'll have to install it here (this is why I included `devtools` in the package list):
 ```R
 devtools::install_github("g-e-kenney/prettyClusters")
