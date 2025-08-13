@@ -24,14 +24,14 @@ If you haven't already, install first [R](https://www.r-project.org/) and then -
 ##### On Windows
 If you are on Windows, install [rtools](https://cran.r-project.org/bin/windows/Rtools/) for building packages from source.  If you are on windows, you may also need to install [git](https://git-scm.com/) separately before using r_tools; some users have had issues using `devtools::install_github` without it.
 ##### On macOS
-If you are on MacOS, make sure you have XCode installed, and install [gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) and [XQuartz](https://www.xquartz.org/).  The first two are going to be necessary for building packages from source, and XQuartz is necessary for graphics in some R packages.  If you aren't sure you have XCode installed, run the following in Terminal and it'll either tell you it is installed or install itself:
+If you are on MacOS, make sure you have XCode installed, and install [gfortran](https://github.com/fxcoudert/gfortran-for-macOS/releases) and [XQuartz](https://www.xquartz.org/).  The first two are going to be necessary for building packages from source (sometimes needed), and XQuartz is necessary for graphics in some R packages.  If you aren't sure you have XCode installed, run the following in Terminal and it'll either tell you it is installed or install itself:
 ```zsh
 %   xcode-select --install
 ```
 The `gfortran` link goes to the package [suggested](https://mac.r-project.org/tools/) by the R team, but you can also install it via homebrew (`brew install gcc`), macports, etc. (See my notes on installing [other packages](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#blast-mafft-and-hmmer) - they apply here too.)  At this stage, you can skip over the next two troubleshooting sections and proceed with [R package](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#installing-r-packages) installation and installing [non-R tools](https://github.com/g-e-kenney/prettyClusters/wiki/Installation-guide#installing-non-r-tools), _unless_ you get errors mentioning gcc, gfortran, xz, or lzma.h when trying to install/run R packages.  
 
 ###### gcc, gfortran, and non-Intel macs
-NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  While issues when running R/RStudio in native mode are less frequent these days, they're not all gone.  One common one: based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on modern macs.  First, see what your system is actually calling up when it tries to use it:
+NOTE FOR PEOPLE ON M1/M2/etc. "Apple Silicon" COMPUTERS:  While issues when running R/RStudio in native mode are less frequent these days, they're not all gone.  One occasional one: based on the experiences of some users, `gfortran` may not install in the location that R and RStudio look for it on modern macs.  First, see what your system is actually calling up when it tries to use it:
 ```zsh
 %   gcc --version
 %   gfortran --version
@@ -65,7 +65,7 @@ Failing _that_: a (potentially worse) hack to address this involves linking the 
 After this, you'll probably still want to edit `Makevars` as described above.  I haven't heard anyone reporting needing to resort to this recently, but I'm leaving it here as a legacy note.
 
 ###### xz and lzma.h on non-Intel macs
-Occasionally, during package installation in R on M1/etc. macs, some tools cannot locate a file called `lzma.h` when installing certain packages.  If you get an error mentioning this file, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent (Apple Silicon) homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
+Hopefully a legacy note these days, but... occasionally, during package installation in R on M1/etc. macs, some tools cannot locate a file called `lzma.h` when installing certain packages.  If you get an error mentioning this file, try installing the xz package via brew (or macports, if desired), and then either symlinking the `lzma.h` file and the `lzma` directory to the directory in which R is looking for them (shown below for the most recent (Apple Silicon) homebrew location, but please confirm the file locations!), or simply copying the files into that directory:
 ```zsh
 %   brew install xz
 %   ln -s /opt/homebrew/Cellar/xz/5.2.5/include/lzma.h /opt/R/arm64/include/lzma.h
@@ -76,22 +76,14 @@ Note that these hacks may break when, say, you update `gfortran` or `xz` or poss
 #### Installing R packages
 Most R packages used in `prettyClusters` are available as precompiled packages on [CRAN](https://cran.r-project.org/); a few are found in other repositories or need to be compiled from source, which is why I suggested installing `gfortran` and XCode and/or rtools.  Note that most of the core tidyverse packages - dplyr, ggplot2, stringr, tibble, tidyr - get used at some point, so I'd suggest installing it all.  
 ```R
-install.packages(c("data.table", "devtools", "gggenes", "ggraph", "ggtext", "igraph", "influenceR", "magrittr", "pheatmap", "pvclust", "rlang", "scales", "seqinr", "tidygraph", "tidyverse", "utils", "viridis"))
+install.packages(c("data.table", "devtools", "gggenes", "gggenomes", "ggraph", "ggtext", "igraph", "influenceR", "magrittr", "pheatmap", "rlang", "scales", "seqinr", "tidygraph", "tidyverse", "utils", "viridis"))
 ```
-Listing the palette-focused packages separately, yes, there are too many options. If you don't install any of them, viridis will be the default color package.
+Listing the palette-focused packages separately - yes there are too many options, but they _are_ all optional. If you don't install any of them, viridis will be the default color package.  
 ```R
 install.packages(c("fishualize", "ghibli", "lisa", "nord", "rtist", "scico", "wesanderson"))
 ```
-Some packages are instead found on the biology-focused Bioconductor repository.  To ensure that the latter can be installed, make sure you've installed BiocManager first (you can check on the current version available and its compatibility with your installed version of R [here](https://www.bioconductor.org/install/).):
-```R
-# installing BiocManager (v 3.20 to go with R 4.4.x)
-if (!require("BiocManager", quietly = TRUE))
-    install.packages("BiocManager")
-BiocManager::install(version = "3.20")
-# installing the non-CRAN packages
-BiocManager::install(c("genbankr", "GenomicRanges", "GenomeInfoDb"))
-```
-NOTE: `genbankr` is deprecated in BiocManager 3.21.  If you are not going to be importing GenBank formatted genomes, this is irrelevant to you and you can go ahead with a standard installation.  If you will be (i.e. you will be using [gb2ToMG](https://github.com/g-e-kenney/prettyClusters/wiki/Function:-gbToIMG):  for now, stick with R 4.4.x and BiocManager 3.20, but a fix is in the works. 
+
+Note that previous verions of this packaged relied on other packages in Bioconductor; it is not needed as of the most recent release.  Previous versions installed `pvclust` as an alternate method of clustering genome neighborhoods; that's likely to be deprecated at some point in the future, and you don't need it now unless you actively select it among various non-default options.
 
 Finally, `prettyClusters` isn't legit enough to be in CRAN/Bioconductor yet, so you'll have to install it here (this is why I included `devtools` in the package list):
 ```R
